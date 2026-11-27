@@ -6,6 +6,7 @@ betrafen nur die Pflege des Repositorys, nicht die App.
 
 ## 3.9 — November 2026
 
+- 3.9.1 — Kompakte Ansicht: Kategorien ohne Lücken in Spalten (Anzahl passt sich der Fensterbreite an, Reihenfolge bleibt zeilenweise), alle Links einer Kategorie ohne inneres Scrollen sichtbar, auf breiten Monitoren bis 2000 px Breite
 - 3.9.0 — Neue kompakte Ansicht (Menü → Ansicht): Tabs ganz oben, angepinnte Links darunter, die Leiste bleibt beim Scrollen sichtbar; die klassische Ansicht bleibt Standard und ist jederzeit zurückholbar
 
 ## 3.8 — Oktober 2026

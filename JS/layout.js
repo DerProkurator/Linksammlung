@@ -46,6 +46,8 @@ function applyLayoutMode(mode) {
     const compact = mode === 'compact';
     if (compact) _mountCompactBar(); else _unmountCompactBar();
     document.body.classList.toggle('layout-compact', compact && !!_layoutBar && _layoutBar.isConnected);
+    _setupCompactGrid();
+    layoutCompactGrid();
     _updateLayoutMenuItem();
     _checkCompactBarStuck();
 }
@@ -155,6 +157,92 @@ function _fitCompactBar() {
 function _checkCompactBarStuck() {
     if (!_layoutBar || !_layoutSentinel || !_layoutBar.isConnected) return;
     _layoutBar.classList.toggle('stuck', _layoutSentinel.getBoundingClientRect().top < 0);
+}
+
+// -----------------------------------------------------------------------
+// Kacheln ohne Lücken (nur kompakt)
+// Jede Kategorie kommt – in gewohnter Reihenfolge – in die gerade kürzeste
+// Spalte. Die Kacheln bleiben direkte Kinder des Rasters in unveränderter
+// DOM-Reihenfolge (Drag & Drop, Tastatur, Alt+Pfeile); gesetzt wird nur ihre
+// Position über --m-col / --m-row (siehe layout-compact.css).
+// -----------------------------------------------------------------------
+
+const MASONRY_MIN_COL = 400;   // Mindestbreite je Spalte in px
+const MASONRY_GAP     = 14;    // Abstand zwischen Kacheln in px
+const MASONRY_UNIT    = 2;     // Zeilenraster in px (grid-auto-rows)
+
+let _masonryResize = null;
+let _masonryWidth  = 0;
+
+function _masonryGrid() {
+    return document.querySelector('#categoriesContainer > .bento-grid');
+}
+
+function layoutCompactGrid() {
+    const grid = _masonryGrid();
+    if (!grid) return;
+    const items = [...grid.children].filter(el => el.classList.contains('category'));
+
+    if (!isCompactLayout()) {
+        grid.style.removeProperty('grid-template-columns');
+        items.forEach(el => { el.style.removeProperty('--m-col'); el.style.removeProperty('--m-row'); });
+        return;
+    }
+
+    const width = grid.clientWidth;
+    const cols  = Math.max(1, Math.min(items.length || 1, Math.floor((width + MASONRY_GAP) / (MASONRY_MIN_COL + MASONRY_GAP))));
+    grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+    _masonryWidth = width;
+
+    const heights = items.map(el => el.getBoundingClientRect().height);   // einmal messen, dann setzen
+    const colRows = new Array(cols).fill(0);
+    items.forEach((el, i) => {
+        let c = 0;
+        for (let k = 1; k < cols; k++) if (colRows[k] < colRows[c]) c = k;   // bei Gleichstand links
+        const span = Math.max(1, Math.ceil((heights[i] + MASONRY_GAP) / MASONRY_UNIT));
+        el.style.setProperty('--m-col', String(c + 1));
+        el.style.setProperty('--m-row', `${colRows[c] + 1} / span ${span}`);
+        colRows[c] += span;
+    });
+}
+
+/**
+ * Beobachter einrichten (einmalig): neues Raster nach renderCategories() sofort
+ * verteilen; Höhen- oder Breitenänderungen (Beschreibungen, Fenster) neu verteilen.
+ */
+function _setupCompactGrid() {
+    const container = document.getElementById('categoriesContainer');
+    if (!container || _masonryResize) return;
+
+    let pending = false;
+    const heights = new WeakMap();
+    _masonryResize = new ResizeObserver(entries => {
+        // Nur bei echter Änderung: Rasterbreite oder Kachelhöhe (Platzierung selbst ändert keine Größe)
+        const grid = _masonryGrid();
+        const changed = entries.some(e => {
+            if (e.target === grid) return grid.clientWidth !== _masonryWidth;
+            const h = Math.round(e.contentRect.height);
+            const before = heights.get(e.target);
+            heights.set(e.target, h);
+            return before !== undefined && before !== h;
+        });
+        if (!changed || pending || !isCompactLayout()) return;
+        pending = true;
+        requestAnimationFrame(() => { pending = false; layoutCompactGrid(); });
+    });
+
+    const observeGrid = () => {
+        _masonryResize.disconnect();
+        const grid = _masonryGrid();
+        if (!grid) return;
+        _masonryResize.observe(grid);
+        [...grid.children].forEach(el => _masonryResize.observe(el));
+    };
+
+    // renderCategories() baut das Raster neu → vor dem Zeichnen verteilen
+    new MutationObserver(() => { layoutCompactGrid(); observeGrid(); })
+        .observe(container, { childList: true });
+    observeGrid();
 }
 
 /** Bei vielen Tabs den aktiven in den sichtbaren Teil der Leiste holen */

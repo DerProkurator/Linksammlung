@@ -110,6 +110,37 @@ body.layout-compact .search-container {
 }
 
 /* ----------------------------------------
+   Kacheln ohne Lücken
+   Spaltenzahl und Position je Kachel setzt layout.js (--m-col / --m-row):
+   jede Kategorie in die kürzeste Spalte, Reihenfolge bleibt zeilenweise.
+   ---------------------------------------- */
+
+body.layout-compact .container {
+    max-width: 2000px;            /* breite Monitore besser nutzen (klassisch: 1600) */
+}
+
+body.layout-compact .bento-grid {
+    grid-auto-rows: 2px;          /* = MASONRY_UNIT in layout.js */
+    grid-auto-flow: row;
+    row-gap: 0;
+    column-gap: 14px;             /* = MASONRY_GAP in layout.js */
+}
+
+/* !important, weil zugeklappte Kacheln und Kachelgrößen klassisch mit !important gesetzt sind */
+body.layout-compact .bento-grid > .category {
+    grid-column: var(--m-col, auto) !important;
+    grid-row: var(--m-row, auto) !important;
+    align-self: start;
+    height: auto !important;
+    min-height: 0 !important;
+}
+
+/* Alle Links sichtbar – kein Scrollen innerhalb einer Kachel */
+body.layout-compact .bento-grid > .category .link-grid {
+    overflow: visible;
+}
+
+/* ----------------------------------------
    Schmale Fenster: Knöpfe über die Tabs
    ---------------------------------------- */
 @media (max-width: 768px) {
