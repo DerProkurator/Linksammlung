@@ -1,5 +1,5 @@
 // ========================================================================
-// LINKSAMMLUNG - EMOJI.JS v3.8
+// LINKSAMMLUNG - EMOJI.JS v3.9
 // ========================================================================
 // Emoji-Picker-System
 // Abhängig von: emoji-database.js (EMOJI_DATABASE global)

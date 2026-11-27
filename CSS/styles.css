@@ -1,5 +1,5 @@
 /* ========================================================================
-   LINKSAMMLUNG — Master-Stylesheet v3.8
+   LINKSAMMLUNG — Master-Stylesheet v3.9
    ========================================================================
 
    Alle Styles sind in thematische Module aufgeteilt.
@@ -20,6 +20,7 @@
    12. view-options.css  — Beschreibungs-Toggle, Tooltip-Modus
    13. link-overview.css — Link-Übersicht (Tabelle aller Links)
    14. responsive.css    — Media Queries (Mobile / Tablet / Desktop)
+   15. layout-compact.css — Kompakte Ansicht (nur mit body.layout-compact)
 
    ======================================================================== */
 
@@ -39,3 +40,4 @@
 @import url('pinned-bar.css');
 @import url('link-overview.css');
 @import url('responsive.css');
+@import url('layout-compact.css');

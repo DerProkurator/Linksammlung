@@ -1,5 +1,5 @@
 // ========================================================================
-// LINKSAMMLUNG - TABS.JS v3.8
+// LINKSAMMLUNG - TABS.JS v3.9
 // ========================================================================
 // Tab-System: Storage, Tab-UI, Switching, Favoriten-Tab
 // Abhängig von: config.js

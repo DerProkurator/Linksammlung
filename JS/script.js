@@ -1,5 +1,5 @@
 // ========================================================================
-// LINKSAMMLUNG - SCRIPT.JS v3.8 (Initialisierung)
+// LINKSAMMLUNG - SCRIPT.JS v3.9 (Initialisierung)
 // ========================================================================
 // Nur noch: DOMContentLoaded, Form-Handler, globale Event-Listener
 //
@@ -250,8 +250,9 @@ document.addEventListener('DOMContentLoaded', function() {
         // 2. Ansichts-Einstellungen laden (Beschreibungsmodus)
         loadDescriptionMode();
 
-        // 3. Tab-Leiste rendern
+        // 3. Tab-Leiste rendern, danach Layout (Klassisch/Kompakt) anwenden
         renderTabBar();
+        loadLayoutMode();
 
         // 4. Inhalt rendern
         if (activeTabId === 'favorites') {
@@ -272,5 +273,5 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 // ========================================================================
-// ENDE SCRIPT.JS v3.8
+// ENDE SCRIPT.JS v3.9
 // ========================================================================

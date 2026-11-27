@@ -1,0 +1,134 @@
+/* ========================================================================
+   LAYOUT KOMPAKT — Tabs ganz oben, Pins darunter, Leiste klebt beim Scrollen
+   Gilt nur mit body.layout-compact (Menü → Ansicht, siehe layout.js).
+   Die klassische Ansicht bleibt davon unberührt.
+   ======================================================================== */
+
+/* Seite beginnt oben statt senkrecht zentriert und fliegt nicht ein */
+body.layout-compact {
+    justify-content: flex-start;
+}
+
+body.layout-compact .container {
+    animation: none;
+    padding-top: 0;               /* Platz oben übernimmt die Leiste */
+}
+
+/* Titel und eigene Zeile für „Beschreibungen“ entfallen (Knopf sitzt in der Leiste) */
+body.layout-compact .container > h1,
+body.layout-compact .view-options-bar {
+    display: none;
+}
+
+body.layout-compact .search-container {
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+/* ----------------------------------------
+   Klebende Leiste
+   ---------------------------------------- */
+
+.compact-sentinel {
+    height: 1px;
+    margin-bottom: -1px;
+}
+
+.compact-bar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    /* Ränder links/rechts setzt layout.js passend zum Container-Innenabstand */
+    padding-top: 14px;
+    padding-bottom: 10px;
+    background: rgba(16, 16, 30, 0.92);
+    backdrop-filter: blur(16px);
+    border-radius: 20px 20px 0 0;
+    border-bottom: 1px solid rgba(64, 224, 208, 0.12);
+    transition: box-shadow 0.2s ease, border-radius 0.2s ease;
+}
+
+.compact-bar.stuck {
+    border-radius: 0 0 14px 14px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.compact-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.compact-row .tab-bar {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+}
+
+.compact-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+}
+
+/* Such-Knopf nur, solange die Leiste klebt */
+.compact-search-btn {
+    display: none;
+}
+
+.compact-bar.stuck .compact-search-btn {
+    display: inline-flex;
+}
+
+.compact-search-btn kbd {
+    font: 600 10px/1 ui-monospace, Consolas, monospace;
+    padding: 2px 5px;
+    border: 1px solid rgba(64, 224, 208, 0.3);
+    border-radius: 4px;
+    color: rgba(64, 224, 208, 0.85);
+    margin-left: 2px;
+}
+
+/* ⭐ + Pins: nicht mehr absolut über dem Titel, sondern normal unter den Tabs */
+.compact-bar .top-bar {
+    position: static;
+    left: auto;
+    right: auto;
+    top: auto;
+    margin: 10px 0 0;
+    min-height: 0;
+}
+
+.compact-bar .top-bar-fav-btn {
+    padding: 4px 11px;
+    box-shadow: none;
+}
+
+.compact-bar .top-bar-fav-btn:hover {
+    transform: none;
+}
+
+/* ----------------------------------------
+   Schmale Fenster: Knöpfe über die Tabs
+   ---------------------------------------- */
+@media (max-width: 768px) {
+    .compact-bar {
+        padding-top: 10px;
+        padding-bottom: 8px;
+    }
+
+    .compact-row {
+        flex-wrap: wrap;
+    }
+
+    .compact-row .tab-bar {
+        flex-basis: 100%;
+        order: 2;
+    }
+
+    .compact-tools {
+        order: 1;
+        margin-left: auto;
+    }
+}

@@ -4,6 +4,10 @@
 Technische Details stehen in den Commit-Nachrichten. Fehlende Versionsnummern
 betrafen nur die Pflege des Repositorys, nicht die App.
 
+## 3.9 — November 2026
+
+- 3.9.0 — Neue kompakte Ansicht (Menü → Ansicht): Tabs ganz oben, angepinnte Links darunter, die Leiste bleibt beim Scrollen sichtbar; die klassische Ansicht bleibt Standard und ist jederzeit zurückholbar
+
 ## 3.8 — Oktober 2026
 
 - 3.8.2 — Lesezeichen-Import lehnt zu große Sammlungen (über 2000 Kategorien oder 50.000 Links je Tab) verständlich ab, statt ein nicht wieder einlesbares Backup zu erzeugen; Tab-Auswahllisten gehärtet (Ergebnis eines Security-Audits)
