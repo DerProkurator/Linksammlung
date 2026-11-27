@@ -6,6 +6,7 @@ betrafen nur die Pflege des Repositorys, nicht die App.
 
 ## 3.9 — November 2026
 
+- 3.9.3 — Suche: der beste Treffer ist sofort markiert, Enter öffnet ihn ohne Pfeiltaste; Treffer am Wortanfang im Titel rangieren höher, angepinnte Links leicht bevorzugt
 - 3.9.2 — Tasten 1–9 wechseln zum Tab, 0 zu den Favoriten (in beiden Ansichten; der Tooltip am Tab nennt die Taste). Kompakte Ansicht: etwas größere Link-Schrift, das ✕ an Pins erscheint erst beim Darüberfahren, Tipps eingeklappt
 - 3.9.1 — Kompakte Ansicht: Kategorien ohne Lücken in Spalten (Anzahl passt sich der Fensterbreite an, Reihenfolge bleibt zeilenweise), alle Links einer Kategorie ohne inneres Scrollen sichtbar, auf breiten Monitoren bis 2000 px Breite
 - 3.9.0 — Neue kompakte Ansicht (Menü → Ansicht): Tabs ganz oben, angepinnte Links darunter, die Leiste bleibt beim Scrollen sichtbar; die klassische Ansicht bleibt Standard und ist jederzeit zurückholbar

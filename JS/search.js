@@ -190,6 +190,9 @@ function performSearch(query) {
         return 0;
     });
 
+    // Bester Treffer ist vorausgewählt → Enter öffnet ihn ohne Pfeiltaste
+    selectedSearchIndex = searchResults.length ? 0 : -1;
+
     renderSearchResults();
 }
 
@@ -201,17 +204,31 @@ function calculateRelevanceScore(link, query) {
     const titleLower = link.title.toLowerCase();
     const descLower  = (link.description || '').toLowerCase();
 
-    if (titleLower === query)             score += 100;
-    else if (titleLower.startsWith(query)) score += 50;
-    else if (titleLower.includes(query))   score += 25;
+    if (titleLower === query)                 score += 100;
+    else if (titleLower.startsWith(query))     score += 50;
+    else if (_startsWord(titleLower, query))   score += 40;   // Wortanfang, z.B. „hub“ in „Git hub“
+    else if (titleLower.includes(query))       score += 25;
 
     if (descLower.includes(query)) score += 10;
     if (link.url.toLowerCase().includes(query)) score += 5;
 
-    // Favoriten leicht bevorzugen
+    // Favoriten und angepinnte Links leicht bevorzugen
     if (link.favorite) score += 3;
+    if (link.pinned)   score += 3;
 
     return score;
+}
+
+/**
+ * Beginnt ein Wort im Text mit dem Suchbegriff? (Wortgrenze: Leer- oder Satzzeichen)
+ */
+function _startsWord(text, query) {
+    let i = text.indexOf(query, 1);
+    while (i > 0) {
+        if (/[\s\-_./:|·()[\]–—]/.test(text[i - 1])) return true;
+        i = text.indexOf(query, i + 1);
+    }
+    return false;
 }
 
 /**
