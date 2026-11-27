@@ -148,7 +148,7 @@ function renderTabBar() {
     const favBtn = document.createElement('button');
     favBtn.className = 'tab-btn tab-btn-favorites' + (activeTabId === 'favorites' ? ' active' : '');
     favBtn.dataset.tab = 'favorites';
-    favBtn.title = 'Alle Favoriten';
+    favBtn.title = 'Alle Favoriten (Taste 0)';
     const favIcon = document.createElement('span');
     favIcon.className = 'tab-btn-icon';
     favIcon.textContent = '⭐';
@@ -162,13 +162,15 @@ function renderTabBar() {
 
     // Reguläre Tabs (nur sichtbare)
     const hiddenTabs = tabsList.filter(t => t.hidden);
+    let visibleNo = 0;
     tabsList.forEach(tab => {
         if (tab.hidden) return;
+        visibleNo++;
 
         const btn = document.createElement('button');
         btn.className = 'tab-btn' + (tab.id === activeTabId ? ' active' : '');
         btn.dataset.tab = tab.id;
-        btn.title = tab.label;
+        btn.title = visibleNo <= 9 ? `${tab.label} (Taste ${visibleNo})` : tab.label;
 
         const iconSpan = document.createElement('span');
         iconSpan.className = 'tab-btn-icon';

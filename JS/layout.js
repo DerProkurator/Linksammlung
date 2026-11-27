@@ -15,6 +15,7 @@ const LAYOUT_STORAGE_KEY = 'linkLayoutMode';
 let _layoutBar      = null;   // klebende Leiste (einmal gebaut, danach wiederverwendet)
 let _layoutSentinel = null;   // 1-px-Markierung davor: liegt sie über dem Rand, klebt die Leiste
 let _layoutTools    = null;
+let _layoutTips     = null;   // <details>, in das die Tipp-Box eingeklappt wird
 let _layoutHome     = [];     // { el, marker } – alter Platz der umgehängten Elemente
 
 /**
@@ -122,6 +123,23 @@ function _mountCompactBar() {
     if (descBtn) _layoutTools.appendChild(descBtn);
     _layoutBar.appendChild(topBar);
 
+    // Tipp-Box einklappen (an ihrer Stelle steht ein <details>)
+    const tip = document.querySelector('.container > .drag-info');
+    if (tip) {
+        if (!_layoutTips) {
+            _layoutTips = document.createElement('details');
+            _layoutTips.className = 'compact-tips';
+            const summary = document.createElement('summary');
+            summary.textContent = '💡 Tipps & Tastenkürzel';
+            _layoutTips.appendChild(summary);
+        }
+        const marker = document.createComment('layout-home');
+        tip.before(marker);
+        _layoutHome.push({ el: tip, marker });
+        marker.after(_layoutTips);
+        _layoutTips.appendChild(tip);
+    }
+
     container.prepend(_layoutSentinel, _layoutBar);
     _fitCompactBar();
     _scrollActiveTabIntoView();
@@ -132,6 +150,7 @@ function _unmountCompactBar() {
         if (marker.isConnected) marker.replaceWith(el);
     });
     _layoutHome = [];
+    if (_layoutTips) _layoutTips.remove();
     if (_layoutBar) {
         _layoutBar.remove();
         _layoutBar.style.cssText = '';

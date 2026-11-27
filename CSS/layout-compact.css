@@ -141,6 +141,65 @@ body.layout-compact .bento-grid > .category .link-grid {
 }
 
 /* ----------------------------------------
+   Lesbarkeit und Ruhe
+   ---------------------------------------- */
+
+/* Link-Schrift etwas größer, Beschreibung kontrastreicher */
+body.layout-compact .link-title {
+    font-size: 0.86em;
+}
+
+body.layout-compact .link-description {
+    font-size: 0.76em;
+    opacity: 0.9;
+    color: #a9b2c6;
+}
+
+/* ✕ zum Lösen eines Pins erst beim Darüberfahren – kein versehentliches Lösen */
+body.layout-compact .pinned-chip-unpin {
+    opacity: 0;
+    transition: opacity 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+body.layout-compact .pinned-chip:hover .pinned-chip-unpin,
+body.layout-compact .pinned-chip:focus-within .pinned-chip-unpin,
+body.layout-compact .pinned-chip:focus-visible .pinned-chip-unpin {
+    opacity: 1;
+}
+
+/* Tipp-Box eingeklappt („💡 Tipps & Tastenkürzel“) */
+.compact-tips {
+    margin-top: 8px;
+}
+
+.compact-tips > summary {
+    list-style: none;
+    cursor: pointer;
+    text-align: center;
+    color: rgba(224, 224, 224, 0.5);
+    font-size: 0.85em;
+    padding: 6px;
+    border-radius: 8px;
+}
+
+.compact-tips > summary::-webkit-details-marker {
+    display: none;
+}
+
+.compact-tips > summary:hover,
+.compact-tips > summary:focus-visible {
+    color: rgba(224, 224, 224, 0.85);
+}
+
+.compact-tips[open] > summary {
+    margin-bottom: 8px;
+}
+
+body.layout-compact .copyright {
+    margin-top: 20px;
+}
+
+/* ----------------------------------------
    Schmale Fenster: Knöpfe über die Tabs
    ---------------------------------------- */
 @media (max-width: 768px) {

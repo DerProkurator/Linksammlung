@@ -175,6 +175,23 @@ function setupGlobalEventListeners() {
         }
     };
 
+    // Tasten 1–9 wechseln zum n-ten sichtbaren Tab, 0 zu den Favoriten –
+    // nicht beim Tippen, nicht mit Strg/Alt/Win, nicht bei offenem Dialog, Menü oder Suche
+    document.addEventListener('keydown', function(event) {
+        if (!/^[0-9]$/.test(event.key) || event.ctrlKey || event.altKey || event.metaKey) return;
+        const t = event.target;
+        if (t instanceof Element && t.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]')) return;
+        if (_dialogStack.length || isSearchOpen) return;
+        const submenu = document.getElementById('menuSubmenu');
+        if (submenu && submenu.classList.contains('active')) return;
+
+        const visible = tabsList.filter(tab => !tab.hidden);
+        const target  = event.key === '0' ? 'favorites' : (visible[Number(event.key) - 1] || {}).id;
+        if (!target) return;
+        event.preventDefault();
+        if (target !== activeTabId) switchTab(target);
+    });
+
     // Escape-Taste: alle offenen Overlays schließen
     document.addEventListener('keydown', function(event) {
         if (event.key === 'Escape') {
