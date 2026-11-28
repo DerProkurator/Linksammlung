@@ -6,6 +6,7 @@ betrafen nur die Pflege des Repositorys, nicht die App.
 
 ## 3.10 — November 2026
 
+- 3.10.5 — Link-Übersicht öffnet auch bei Tausenden fast gleicher Links zügig: die 🧩-Hinweise auf ähnliche Links werden ohne Mehraufwand je Zeile gezählt (Ergebnis eines Security-Audits)
 - 3.10.4 — Backups bleiben immer einlesbar: Änderungen, die die Grenzen des JSON-Imports sprengen würden (über 2.000 Kategorien oder 50.000 Links je Tab, Titel über 500 Zeichen), werden mit Hinweis abgelehnt – auch bei Einzelimporten, Verschieben und Zusammenführen; Eingabefelder begrenzen die Länge schon beim Tippen (Ergebnis eines Security-Audits)
 - 3.10.3 — Neue Ansicht: ＋ (Link, Kategorie, Tab) und ⚙ (Hauptmenü) oben in der Kopfzeile statt der runden Kugel unten rechts; unten Tastenkürzel und Nutzeranleitung statt Tipp-Box. In beiden Ansichten: Taste ? zeigt alle Tastenkürzel, das Menü hat einen Abschnitt Hilfe, „Auf Standard zurücksetzen …“ kündigt die Rückfrage an
 - 3.10.2 — Neue Ansicht: Suche direkt in der Seite statt im Suchfenster – Strg+K springt ins Suchfeld, Treffer ersetzen beim Tippen die Kategorien, oben „Beste Treffer“, darunter je Tab eine Karte; ↑/↓ wählen, ←/→ springen zur Nachbarkarte, Enter öffnet, Esc leert. Die klassische Ansicht behält das Suchfenster

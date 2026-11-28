@@ -669,13 +669,43 @@ function _ovShortUrl(url) {
     return s.length > 48 ? s.slice(0, 46) + '…' : s;
 }
 
+// Je Index einmal: wie viele Zeilen liegen in Adress-Gruppe a UND Domain-Gruppe d?
+const _ovSimPairCounts = new WeakMap();
+
+/**
+ * Anzahl ähnlicher Links einer Zeile – gleiche Zahlen wie _ovSimilarOf(i), aber ohne
+ * die Gruppen zu durchlaufen (konstanter Aufwand je Zeile statt Gruppengröße).
+ * Die Nachbarlisten selbst baut _ovSimilarOf() nur für die aufgeklappte Zeile.
+ */
+function _ovSimilarCounts(i) {
+    const s = _ovSimilar;
+    let pairs = _ovSimPairCounts.get(s);
+    if (!pairs) {
+        pairs = new Map();
+        const width = s.domGroups.length + 1;
+        for (let k = 0; k < s.urlGroupOf.length; k++) {
+            const a = s.urlGroupOf[k], d = s.domGroupOf[k];
+            if (a >= 0 && d >= 0) pairs.set(a * width + d, (pairs.get(a * width + d) || 0) + 1);
+        }
+        _ovSimPairCounts.set(s, pairs);
+    }
+    const others = (groups, of) => of[i] >= 0 ? groups[of[i]].length - 1 : 0;
+    const a = s.urlGroupOf[i], d = s.domGroupOf[i];
+    // „gleiche Domain“ ohne die schon als „fast gleiche Adresse“ gezählten
+    const overlap = a >= 0 && d >= 0 ? pairs.get(a * (s.domGroups.length + 1) + d) - 1 : 0;
+    return {
+        url:    others(s.urlGroups, s.urlGroupOf),
+        title:  others(s.titleGroups, s.titleGroupOf),
+        domain: others(s.domGroups, s.domGroupOf) - overlap
+    };
+}
+
 /**
  * Ähnlichkeits-Badge einer Zeile (nur Listenansicht)
  */
 function _ovSimilarBadge(i) {
     if (!_ovSimilar) return '';   // Index wird noch berechnet
-    const sim = _ovSimilarOf(i);
-    const u = sim.url.length, t = sim.title.length, d = sim.domain.length;
+    const { url: u, title: t, domain: d } = _ovSimilarCounts(i);
     if (!u && !t && !d) return '';
 
     const parts = [];
