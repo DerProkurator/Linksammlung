@@ -1,5 +1,5 @@
 // ========================================================================
-// LINKSAMMLUNG - SEARCH.JS v3.9
+// LINKSAMMLUNG - SEARCH.JS v3.10
 // ========================================================================
 // Such-System: STRG+K, globale Suche über alle Tabs, Tab-Badge
 // Abhängig von: config.js, tabs.js

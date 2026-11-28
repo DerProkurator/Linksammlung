@@ -1,5 +1,5 @@
 // ========================================================================
-// LINKSAMMLUNG - CATEGORIES.JS v3.9
+// LINKSAMMLUNG - CATEGORIES.JS v3.10
 // ========================================================================
 // Kategorie-Management: auf-/zuklappen, bearbeiten, löschen, erstellen
 // Abhängig von: config.js

@@ -1,0 +1,506 @@
+/* ========================================================================
+   LAYOUT NEU — Kopfzeile, Pin-Zeile, Tabs als Seitenleiste, Spalten
+   Gilt nur mit body.layout-neu (Menü → Ansicht, siehe layout.js).
+   Die klassische Ansicht bleibt davon unberührt.
+   ======================================================================== */
+
+body.layout-neu {
+    --neu-rail-w: 248px;          /* Breite der Seitenleiste */
+    --neu-pad: 24px;              /* Seitenrand links/rechts */
+    padding: 0;
+    justify-content: flex-start;
+    align-items: stretch;
+}
+
+/* Keine schwebenden Kreise in der neuen Ansicht */
+body.layout-neu .background-animation {
+    display: none;
+}
+
+/* Der Container ist hier kein Glas-Kasten mehr, sondern die ganze Seite */
+body.layout-neu .container {
+    max-width: none;
+    width: 100%;
+    min-height: 100vh;
+    padding: 0;
+    background: transparent;
+    backdrop-filter: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    animation: none;
+    display: flex;
+    flex-direction: column;
+}
+
+body.layout-neu .container > br,
+body.layout-neu .view-options-bar {
+    display: none;
+}
+
+/* ----------------------------------------
+   Kopfzeile: Titel | Suche | Knöpfe
+   ---------------------------------------- */
+
+.neu-hdr {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 10px var(--neu-pad);
+    background: rgba(20, 20, 35, 0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(64, 224, 208, 0.2);
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
+}
+
+/* „Meine Links“: so breit wie die Seitenleiste, damit die Suche über den Kacheln beginnt */
+.neu-hdr > h1 {
+    flex: 0 0 calc(var(--neu-rail-w) - var(--neu-pad) - 16px);
+    margin: 0;
+    font-size: 1.55em;
+    line-height: 1.2;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.neu-hdr > .search-container {
+    flex: 0 1 600px;
+    min-width: 220px;
+    max-width: none;
+    margin: 0;
+    gap: 8px;
+}
+
+.neu-hdr .search-input {
+    padding: 10px 92px 10px 44px;
+    font-size: 15px;
+    border-width: 1px;
+    border-radius: 12px;
+}
+
+.neu-hdr .search-icon {
+    left: 15px;
+    font-size: 16px;
+}
+
+.neu-hdr .search-shortcut {
+    right: 10px;
+    font-size: 11px;
+    padding: 3px 7px;
+}
+
+.neu-hdr .search-scope-btn {
+    width: 40px;
+    height: 40px;
+    font-size: 16px;
+    border-width: 1px;
+    border-radius: 12px;
+}
+
+.neu-actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+}
+
+.neu-actions .desc-toggle-btn {
+    height: 40px;
+    padding: 0 14px 0 12px;
+    border-radius: 12px;
+    font-size: 13px;
+}
+
+/* ----------------------------------------
+   Angepinnte Links: eine Zeile, Überlauf hinter „+N“
+   ---------------------------------------- */
+
+.neu-pins {
+    padding: 10px var(--neu-pad) 0;
+}
+
+.neu-pins .top-bar {
+    position: static;
+    left: auto;
+    right: auto;
+    top: auto;
+    min-height: 0;
+}
+
+/* Favoriten stehen in der Seitenleiste (⭐ Alle Favoriten) – kein zweiter Knopf */
+.neu-pins .top-bar-fav-btn {
+    display: none;
+}
+
+.neu-pins .top-bar-pinned.has-pins {
+    padding-left: 0;
+    border-left: 0;
+}
+
+.neu-pins .top-bar-pinned:not(.has-pins) {
+    display: none;
+}
+
+.neu-pins .top-bar-pinned-scroll {
+    overflow: hidden;             /* gemessen in layout.js → „+N“ */
+}
+
+.neu-pins .pinned-chip[hidden] {
+    display: none;
+}
+
+.pinned-more {
+    flex: none;
+    padding: 5px 12px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(224, 224, 224, 0.75);
+}
+
+.pin-more-popup {
+    min-width: 220px;
+    max-width: 260px;
+    max-height: 60vh;
+    overflow: auto;
+}
+
+.pin-more-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.pin-more-item .pinned-chip-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ✕ zum Lösen eines Pins erst beim Darüberfahren – kein versehentliches Lösen */
+body.layout-neu .pinned-chip-unpin {
+    opacity: 0;
+    transition: opacity 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+body.layout-neu .pinned-chip:hover .pinned-chip-unpin,
+body.layout-neu .pinned-chip:focus-within .pinned-chip-unpin,
+body.layout-neu .pinned-chip:focus-visible .pinned-chip-unpin {
+    opacity: 1;
+}
+
+/* ----------------------------------------
+   Seitenleiste mit Tabs | Inhalt
+   ---------------------------------------- */
+
+.neu-body {
+    flex: 1;
+    display: flex;
+    align-items: flex-start;
+    min-height: 0;
+}
+
+.neu-rail {
+    position: sticky;
+    top: var(--neu-hdr-h, 62px);
+    flex: none;
+    width: var(--neu-rail-w);
+    max-height: calc(100vh - var(--neu-hdr-h, 62px));
+    overflow-y: auto;
+    padding: 16px 8px 24px var(--neu-pad);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(64, 224, 208, 0.25) transparent;
+}
+
+.neu-rail .tab-bar {
+    flex-direction: column;
+    align-items: stretch;
+    flex-wrap: nowrap;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    background: none;
+    backdrop-filter: none;
+    border: 0;
+    border-radius: 0;
+    overflow: visible;
+}
+
+.neu-rail .tab-btn,
+.neu-rail .tab-hidden-indicator,
+.neu-rail .tab-add-btn {
+    width: 100%;
+    height: auto;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 8px 10px;
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    box-shadow: none;
+    color: rgba(224, 224, 224, 0.75);
+    font-size: 14px;
+    font-weight: 500;
+    text-align: left;
+    transform: none;
+}
+
+.neu-rail .tab-btn:hover,
+.neu-rail .tab-hidden-indicator:hover,
+.neu-rail .tab-add-btn:hover {
+    background: rgba(64, 224, 208, 0.07);
+    color: #e0e0e0;
+    transform: none;
+}
+
+.neu-rail .tab-btn.active {
+    background: rgba(64, 224, 208, 0.12);
+    color: #40e0d0;
+    font-weight: 600;
+    box-shadow: inset 3px 0 0 #40e0d0;
+}
+
+.neu-rail .tab-btn-icon {
+    width: 22px;
+    text-align: center;
+}
+
+.neu-rail .tab-btn-label {
+    flex: 1;
+    min-width: 0;
+    max-width: none;
+}
+
+/* Favoriten oben, abgesetzt durch eine Linie */
+.neu-rail .tab-btn-favorites {
+    position: relative;
+    margin-bottom: 13px;
+    color: rgba(255, 213, 79, 0.85);
+}
+
+.neu-rail .tab-btn-favorites::after {
+    content: '';
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: -7px;
+    height: 1px;
+    background: rgba(64, 224, 208, 0.14);
+}
+
+.neu-rail .tab-btn-favorites.active {
+    background: rgba(255, 193, 7, 0.12);
+    color: #ffd54f;
+    box-shadow: inset 3px 0 0 #ffd54f;
+}
+
+.neu-rail .tab-btn-count,
+.neu-rail .tab-hidden-count {
+    margin-left: auto;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: rgba(224, 224, 224, 0.4);
+}
+
+.neu-rail .tab-btn.active .tab-btn-count {
+    color: rgba(64, 224, 208, 0.8);
+}
+
+.neu-rail .tab-side-label {
+    display: inline;
+    flex: 1;
+}
+
+.neu-rail .tab-hidden-indicator {
+    margin-top: 12px;
+    font-size: 12px;
+    color: rgba(224, 224, 224, 0.45);
+}
+
+.neu-rail .tab-add-btn {
+    color: rgba(64, 224, 208, 0.6);
+    line-height: 1.2;
+}
+
+.neu-rail .tab-add-plus {
+    width: 22px;
+    text-align: center;
+    font-size: 18px;
+}
+
+/* Tab-Zähler nur in der Seitenleiste */
+.tab-btn-count {
+    display: none;
+}
+
+.neu-rail .tab-btn-count {
+    display: inline;
+}
+
+.neu-main {
+    flex: 1;
+    min-width: 0;
+    padding: 16px var(--neu-pad) 0 8px;
+}
+
+/* ----------------------------------------
+   Kategorien in Spalten ohne Lücken
+   Spaltenzahl und Position je Kachel setzt layout.js (--m-col / --m-row):
+   jede Kategorie in die kürzeste Spalte, Reihenfolge bleibt zeilenweise.
+   ---------------------------------------- */
+
+body.layout-neu .bento-grid {
+    grid-auto-rows: 2px;          /* = MASONRY_UNIT in layout.js */
+    grid-auto-flow: row;
+    row-gap: 0;
+    column-gap: 14px;             /* = MASONRY_GAP in layout.js */
+}
+
+/* !important, weil zugeklappte Kacheln und Kachelgrößen klassisch mit !important gesetzt sind */
+body.layout-neu .bento-grid > .category {
+    grid-column: var(--m-col, auto) !important;
+    grid-row: var(--m-row, auto) !important;
+    align-self: start;
+    height: auto !important;
+    min-height: 0 !important;
+}
+
+/* Alle Links sichtbar – kein Scrollen innerhalb einer Kachel */
+body.layout-neu .bento-grid > .category .link-grid {
+    overflow: visible;
+}
+
+/* Lesbarkeit: Link-Schrift etwas größer, Beschreibung kontrastreicher */
+body.layout-neu .link-title {
+    font-size: 0.86em;
+}
+
+body.layout-neu .link-description {
+    font-size: 0.76em;
+    opacity: 0.9;
+    color: #a9b2c6;
+}
+
+/* ----------------------------------------
+   Tipps (eingeklappt) und Fuß
+   ---------------------------------------- */
+
+.neu-tips {
+    margin-top: 24px;
+}
+
+.neu-tips > summary {
+    list-style: none;
+    cursor: pointer;
+    text-align: center;
+    color: rgba(224, 224, 224, 0.5);
+    font-size: 0.85em;
+    padding: 6px;
+    border-radius: 8px;
+}
+
+.neu-tips > summary::-webkit-details-marker {
+    display: none;
+}
+
+.neu-tips > summary:hover,
+.neu-tips > summary:focus-visible {
+    color: rgba(224, 224, 224, 0.85);
+}
+
+.neu-tips[open] > summary {
+    margin-bottom: 8px;
+}
+
+body.layout-neu .copyright {
+    margin-top: 16px;
+}
+
+/* ----------------------------------------
+   Unter 1000 px: Tabs als Leiste über den Kacheln
+   ---------------------------------------- */
+@media (max-width: 999px) {
+    body.layout-neu {
+        --neu-pad: 16px;
+    }
+
+    .neu-hdr {
+        flex-wrap: wrap;
+        row-gap: 8px;
+    }
+
+    .neu-hdr > h1 {
+        flex: 0 1 auto;
+        font-size: 1.3em;
+    }
+
+    .neu-hdr > .search-container {
+        flex: 1 1 320px;
+    }
+
+    .neu-body {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .neu-rail {
+        position: static;
+        width: auto;
+        max-height: none;
+        overflow: visible;
+        padding: 10px var(--neu-pad) 0;
+    }
+
+    .neu-rail .tab-bar {
+        flex-direction: row;
+        overflow-x: auto;
+        gap: 4px;
+        padding-bottom: 4px;
+    }
+
+    .neu-rail .tab-btn,
+    .neu-rail .tab-hidden-indicator,
+    .neu-rail .tab-add-btn {
+        width: auto;
+        flex: none;
+        margin: 0;
+    }
+
+    .neu-rail .tab-btn-favorites::after,
+    .neu-rail .tab-side-label,
+    .neu-rail .tab-btn-count {
+        display: none;
+    }
+
+    .neu-rail .tab-btn.active,
+    .neu-rail .tab-btn-favorites.active {
+        box-shadow: inset 0 -2px 0 currentColor;
+    }
+
+    .neu-main {
+        padding: 12px var(--neu-pad) 0;
+    }
+}
+
+@media (max-width: 600px) {
+    .neu-hdr > .search-container {
+        flex-basis: 100%;
+        order: 3;
+    }
+
+    .neu-hdr .search-shortcut {
+        display: none;
+    }
+
+    .neu-hdr .search-input {
+        padding-right: 16px;
+    }
+}

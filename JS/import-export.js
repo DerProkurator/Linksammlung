@@ -1,5 +1,5 @@
 // ========================================================================
-// LINKSAMMLUNG - IMPORT-EXPORT.JS v3.9
+// LINKSAMMLUNG - IMPORT-EXPORT.JS v3.10
 // ========================================================================
 // Import/Export-System: Einzellink, Kategorie, Vollständige Config
 // Abhängig von: config.js, categories.js

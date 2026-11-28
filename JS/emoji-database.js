@@ -1,6 +1,6 @@
 /**
  * ========================================================================
- * EMOJI-DATENBANK FÜR LINKSAMMLUNG v3.9
+ * EMOJI-DATENBANK FÜR LINKSAMMLUNG v3.10
  * ========================================================================
  *
  * Zentrale Emoji-Sammlung für Icon-Picker

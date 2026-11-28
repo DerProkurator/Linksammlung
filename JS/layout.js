@@ -1,208 +1,309 @@
 // ========================================================================
-// LINKSAMMLUNG - LAYOUT.JS v3.9
+// LINKSAMMLUNG - LAYOUT.JS v3.10
 // ========================================================================
-// Ansicht „Klassisch“ / „Kompakt“ – umschaltbar im Menü (👁️ Ansicht),
-// gespeichert unter „linkLayoutMode“.
-// Kompakt: Tabs ganz oben, darunter ⭐ und die angepinnten Links; die Leiste
-// klebt beim Scrollen am oberen Rand. Die vorhandenen Elemente werden nur
-// umgehängt – beim Zurückschalten wandern sie an ihren alten Platz.
-// Abhängig von: config.js (storageGet/storageSet), ui.js (closeMenu),
-//               search.js (openSearchModal)
+// Ansicht „Klassisch“ / „Neu“ – umschaltbar im Menü (👁️ Ansicht),
+// gespeichert unter „linkLayoutMode“ (früher „compact“ = heute „neu“).
+// Neu: Kopfzeile (Titel, Suche, Knöpfe), darunter die angepinnten Links,
+// links eine Seitenleiste mit den Tabs, rechts die Kategorien in Spalten.
+// Die vorhandenen Elemente werden nur umgehängt – beim Zurückschalten
+// wandern sie an ihren alten Platz.
+// Abhängig von: config.js (storageGet/storageSet, getTabConfigById),
+//               ui.js (closeMenu)
 // ========================================================================
 
 const LAYOUT_STORAGE_KEY = 'linkLayoutMode';
 
-let _layoutBar      = null;   // klebende Leiste (einmal gebaut, danach wiederverwendet)
-let _layoutSentinel = null;   // 1-px-Markierung davor: liegt sie über dem Rand, klebt die Leiste
-let _layoutTools    = null;
-let _layoutTips     = null;   // <details>, in das die Tipp-Box eingeklappt wird
-let _layoutHome     = [];     // { el, marker } – alter Platz der umgehängten Elemente
+let _neuParts = null;   // { hdr, actions, pins, body, rail, main, tips } – einmal gebaut
+let _neuHome  = [];     // { el, marker } – alter Platz der umgehängten Elemente
 
 /**
  * Gespeicherte Ansicht beim Start anwenden (Standard: klassisch)
  */
 function loadLayoutMode() {
-    applyLayoutMode(storageGet(LAYOUT_STORAGE_KEY) === 'compact' ? 'compact' : 'classic');
+    const stored = storageGet(LAYOUT_STORAGE_KEY);
+    applyLayoutMode(stored === 'neu' || stored === 'compact' ? 'neu' : 'classic');
 }
 
 /**
- * Zwischen klassischer und kompakter Ansicht umschalten (Menüeintrag)
+ * Zwischen klassischer und neuer Ansicht umschalten (Menüeintrag)
  */
 function toggleLayoutMode() {
-    const next = isCompactLayout() ? 'classic' : 'compact';
+    const next = isNeuLayout() ? 'classic' : 'neu';
     closeMenu();
     if (!storageSet(LAYOUT_STORAGE_KEY, next)) return;
     applyLayoutMode(next);
     window.scrollTo(0, 0);
 }
 
-function isCompactLayout() {
-    return document.body.classList.contains('layout-compact');
+function isNeuLayout() {
+    return document.body.classList.contains('layout-neu');
 }
 
 /**
  * Body-Klasse setzen, Elemente umhängen, Menüeintrag beschriften
  */
 function applyLayoutMode(mode) {
-    const compact = mode === 'compact';
-    if (compact) _mountCompactBar(); else _unmountCompactBar();
-    document.body.classList.toggle('layout-compact', compact && !!_layoutBar && _layoutBar.isConnected);
-    _setupCompactGrid();
-    layoutCompactGrid();
+    const neu = mode === 'neu';
+    if (neu) _mountNeuLayout(); else _unmountNeuLayout();
+    document.body.classList.toggle('layout-neu', neu && !!_neuParts && _neuParts.hdr.isConnected);
+    _setupNeuObservers();
+    layoutMasonryGrid();
+    updateTabCounts();
+    fitPinChips();
+    _updateHeaderHeight();
     _updateLayoutMenuItem();
-    _checkCompactBarStuck();
 }
 
 function _updateLayoutMenuItem() {
     const icon = document.getElementById('layoutToggleIcon');
     const text = document.getElementById('layoutToggleText');
     if (!icon || !text) return;
-    if (isCompactLayout()) {
+    if (isNeuLayout()) {
         icon.textContent = '↩️';
         text.textContent = 'Klassische Ansicht';
     } else {
         icon.textContent = '🧭';
-        text.textContent = 'Kompakte Ansicht (Tabs oben)';
+        text.textContent = 'Neue Ansicht (Seitenleiste)';
     }
 }
 
 // -----------------------------------------------------------------------
-// Klebende Leiste
+// Gerüst: Kopfzeile, Pin-Zeile, Seitenleiste + Inhalt
 // -----------------------------------------------------------------------
 
-function _buildCompactBar() {
-    _layoutSentinel = document.createElement('div');
-    _layoutSentinel.className = 'compact-sentinel';
-
-    _layoutBar = document.createElement('div');
-    _layoutBar.className = 'compact-bar';
-
-    const row = document.createElement('div');
-    row.className = 'compact-row';
-
-    _layoutTools = document.createElement('div');
-    _layoutTools.className = 'compact-tools';
-
-    // Erscheint erst, wenn die Leiste klebt – das große Suchfeld ist dann weggescrollt
-    const searchBtn = document.createElement('button');
-    searchBtn.type = 'button';
-    searchBtn.className = 'desc-toggle-btn compact-search-btn';
-    searchBtn.title = 'Links durchsuchen (Strg+K)';
-    searchBtn.innerHTML = '<span>🔍</span><span>Suchen</span><kbd>Strg K</kbd>';
-    searchBtn.addEventListener('click', () => {
-        if (typeof openSearchModal === 'function') openSearchModal();
-    });
-
-    _layoutTools.appendChild(searchBtn);
-    _layoutBar.appendChild(row);
-
-    window.addEventListener('scroll', _checkCompactBarStuck, { passive: true });
-    window.addEventListener('resize', _fitCompactBar);
+function _div(cls, tag) {
+    const el = document.createElement(tag || 'div');
+    el.className = cls;
+    return el;
 }
 
-function _mountCompactBar() {
-    if (_layoutBar && _layoutBar.isConnected) return;
+function _buildNeuParts() {
+    const p = {
+        hdr:     _div('neu-hdr', 'header'),
+        actions: _div('neu-actions'),
+        pins:    _div('neu-pins'),
+        body:    _div('neu-body'),
+        rail:    _div('neu-rail', 'nav'),
+        main:    _div('neu-main', 'main'),
+        tips:    _div('neu-tips', 'details')
+    };
+    p.rail.setAttribute('aria-label', 'Tabs');
+    const summary = document.createElement('summary');
+    summary.textContent = '💡 Tipps & Tastenkürzel';
+    p.tips.appendChild(summary);
+    p.body.append(p.rail, p.main);
+    return p;
+}
+
+function _mountNeuLayout() {
+    if (_neuParts && _neuParts.hdr.isConnected) return;
 
     const container = document.querySelector('.container');
-    const tabBar    = document.getElementById('tabBar');
-    const topBar    = document.querySelector('.top-bar');
-    const descBtn   = document.getElementById('descriptionToggleBtn');
-    if (!container || !tabBar || !topBar) return;
+    const get = sel => container && container.querySelector(sel);
+    const el = {
+        title:  get(':scope > h1'),
+        search: get(':scope > .search-container'),
+        desc:   document.getElementById('descriptionToggleBtn'),
+        topBar: get(':scope > .top-bar'),
+        tabBar: document.getElementById('tabBar'),
+        cats:   document.getElementById('categoriesContainer'),
+        tip:    get(':scope > .drag-info'),
+        copy:   get(':scope > .copyright')
+    };
+    if (!container || !el.tabBar || !el.cats || !el.topBar) return;
 
-    if (!_layoutBar) _buildCompactBar();
+    if (!_neuParts) _neuParts = _buildNeuParts();
+    const p = _neuParts;
 
     // Alten Platz markieren, damit „Klassisch“ alles exakt zurücksetzen kann
-    _layoutHome = [tabBar, topBar, descBtn].filter(Boolean).map(el => {
+    _neuHome = Object.values(el).filter(Boolean).map(node => {
         const marker = document.createComment('layout-home');
-        el.before(marker);
-        return { el, marker };
+        node.before(marker);
+        return { el: node, marker };
     });
 
-    const row = _layoutBar.querySelector('.compact-row');
-    row.append(tabBar, _layoutTools);
-    if (descBtn) _layoutTools.appendChild(descBtn);
-    _layoutBar.appendChild(topBar);
+    if (el.title)  p.hdr.appendChild(el.title);
+    if (el.search) p.hdr.appendChild(el.search);
+    p.hdr.appendChild(p.actions);
+    if (el.desc)   p.actions.appendChild(el.desc);
 
-    // Tipp-Box einklappen (an ihrer Stelle steht ein <details>)
-    const tip = document.querySelector('.container > .drag-info');
-    if (tip) {
-        if (!_layoutTips) {
-            _layoutTips = document.createElement('details');
-            _layoutTips.className = 'compact-tips';
-            const summary = document.createElement('summary');
-            summary.textContent = '💡 Tipps & Tastenkürzel';
-            _layoutTips.appendChild(summary);
-        }
-        const marker = document.createComment('layout-home');
-        tip.before(marker);
-        _layoutHome.push({ el: tip, marker });
-        marker.after(_layoutTips);
-        _layoutTips.appendChild(tip);
-    }
+    p.pins.appendChild(el.topBar);
+    p.rail.appendChild(el.tabBar);
 
-    container.prepend(_layoutSentinel, _layoutBar);
-    _fitCompactBar();
+    p.main.appendChild(el.cats);
+    if (el.tip) { p.tips.appendChild(el.tip); p.main.appendChild(p.tips); }
+    if (el.copy) p.main.appendChild(el.copy);
+
+    container.prepend(p.hdr, p.pins, p.body);
     _scrollActiveTabIntoView();
 }
 
-function _unmountCompactBar() {
-    _layoutHome.forEach(({ el, marker }) => {
+function _unmountNeuLayout() {
+    _neuHome.forEach(({ el, marker }) => {
         if (marker.isConnected) marker.replaceWith(el);
     });
-    _layoutHome = [];
-    if (_layoutTips) _layoutTips.remove();
-    if (_layoutBar) {
-        _layoutBar.remove();
-        _layoutBar.style.cssText = '';
-        _layoutBar.classList.remove('stuck');
+    _neuHome = [];
+    if (_neuParts) {
+        _neuParts.tips.remove();
+        [_neuParts.hdr, _neuParts.pins, _neuParts.body].forEach(n => n.remove());
     }
-    if (_layoutSentinel) _layoutSentinel.remove();
+    _closePinMorePopup();
+}
+
+/** Höhe der Kopfzeile für die klebende Seitenleiste (CSS: --neu-hdr-h) */
+function _updateHeaderHeight() {
+    if (!_neuParts || !isNeuLayout()) return;
+    document.body.style.setProperty('--neu-hdr-h', _neuParts.hdr.offsetHeight + 'px');
+}
+
+/** Bei schmalem Fenster (Tabs als Leiste) den aktiven Tab sichtbar halten */
+function _scrollActiveTabIntoView() {
+    const tabBar = document.getElementById('tabBar');
+    const active = tabBar && tabBar.querySelector('.tab-btn.active');
+    if (!active || tabBar.scrollWidth <= tabBar.clientWidth) return;
+    const a = active.getBoundingClientRect(), b = tabBar.getBoundingClientRect();
+    tabBar.scrollLeft += (a.left - b.left) - (b.width - a.width) / 2;
+}
+
+// -----------------------------------------------------------------------
+// Anzahl der Links je Tab in der Seitenleiste
+// -----------------------------------------------------------------------
+
+function _countLinks(categories, onlyFavorites) {
+    let n = 0;
+    Object.values(categories || {}).forEach(cat => {
+        (cat.links || []).forEach(l => { if (!onlyFavorites || l.favorite) n++; });
+    });
+    return n;
 }
 
 /**
- * Leiste randlos im Container: Der Innenabstand des Containers ist je nach
- * Fensterbreite verschieden (und links/rechts ungleich) – daher hier gemessen.
+ * Zähler an die Tab-Knöpfe hängen (nur neue Ansicht). Der aktive Tab zählt
+ * aus dem Arbeitsstand, alle anderen aus dem gespeicherten Stand.
  */
-function _fitCompactBar() {
-    if (!_layoutBar || !_layoutBar.isConnected) return;
-    const cs = getComputedStyle(_layoutBar.parentElement);
-    _layoutBar.style.marginLeft   = '-' + cs.paddingLeft;
-    _layoutBar.style.marginRight  = '-' + cs.paddingRight;
-    _layoutBar.style.paddingLeft  = cs.paddingLeft;
-    _layoutBar.style.paddingRight = cs.paddingRight;
-}
+function updateTabCounts() {
+    if (!isNeuLayout()) return;
+    const tabBar = document.getElementById('tabBar');
+    if (!tabBar) return;
 
-/** Schatten + Such-Knopf, sobald die Leiste am oberen Rand klebt */
-function _checkCompactBarStuck() {
-    if (!_layoutBar || !_layoutSentinel || !_layoutBar.isConnected) return;
-    _layoutBar.classList.toggle('stuck', _layoutSentinel.getBoundingClientRect().top < 0);
+    const configOf = id => id === activeTabId ? { categories: linkCategories } : getTabConfigById(id);
+    let favTotal = 0;
+    const counts = {};
+    tabsList.forEach(tab => {
+        const cfg = configOf(tab.id);
+        if (!cfg) return;
+        counts[tab.id] = _countLinks(cfg.categories, false);
+        favTotal += _countLinks(cfg.categories, true);
+    });
+    counts.favorites = favTotal;
+
+    tabBar.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
+        let badge = btn.querySelector('.tab-btn-count');
+        if (!badge) {
+            badge = _div('tab-btn-count', 'span');
+            btn.appendChild(badge);
+        }
+        const n = counts[btn.dataset.tab];
+        badge.textContent = n === undefined ? '' : String(n);
+    });
 }
 
 // -----------------------------------------------------------------------
-// Kacheln ohne Lücken (nur kompakt)
+// Pin-Chips in einer Zeile: was nicht passt, steckt hinter „+N“
+// -----------------------------------------------------------------------
+
+function fitPinChips() {
+    const scroll = document.querySelector('#pinnedBar .top-bar-pinned-scroll');
+    if (!scroll) return;
+    scroll.querySelectorAll('.pinned-more').forEach(b => b.remove());
+    const chips = [...scroll.querySelectorAll('.pinned-chip')];
+    chips.forEach(c => { c.hidden = false; });
+    if (!isNeuLayout() || scroll.scrollWidth <= scroll.clientWidth + 1) return;
+
+    const more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'pinned-chip pinned-more';
+    more.setAttribute('aria-haspopup', 'menu');
+    scroll.appendChild(more);
+
+    let hidden = 0;
+    for (let i = chips.length - 1; i >= 0; i--) {
+        chips[i].hidden = true;
+        hidden++;
+        more.textContent = '+' + hidden;
+        if (scroll.scrollWidth <= scroll.clientWidth + 1) break;
+    }
+    more.title = hidden + ' weitere angepinnte Links';
+    more.addEventListener('click', e => {
+        e.stopPropagation();
+        _togglePinMorePopup(more, chips.filter(c => c.hidden));
+    });
+}
+
+function _closePinMorePopup() {
+    const old = document.getElementById('pinMorePopup');
+    if (old) old.remove();
+}
+
+function _togglePinMorePopup(anchor, chips) {
+    if (document.getElementById('pinMorePopup')) { _closePinMorePopup(); return; }
+
+    const menu = _div('hidden-tabs-popup pin-more-popup');
+    menu.id = 'pinMorePopup';
+    menu.setAttribute('role', 'menu');
+    chips.forEach(chip => {
+        const item = chip.cloneNode(true);          // echter Link, ohne ✕ (Lösen geht am Link per Rechtsklick)
+        item.hidden = false;
+        item.className = 'hidden-tabs-popup-item pin-more-item';
+        item.setAttribute('role', 'menuitem');
+        item.querySelectorAll('.pinned-chip-unpin').forEach(x => x.remove());
+        item.addEventListener('click', _closePinMorePopup);
+        menu.appendChild(item);
+    });
+
+    const r = anchor.getBoundingClientRect();
+    menu.style.top  = (r.bottom + 6) + 'px';
+    menu.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 268)) + 'px';
+    document.body.appendChild(menu);
+
+    const close = e => {
+        if (e.type === 'keydown' && e.key !== 'Escape') return;
+        if (e.type === 'click' && menu.contains(e.target)) return;
+        _closePinMorePopup();
+        document.removeEventListener('click', close);
+        document.removeEventListener('keydown', close);
+    };
+    setTimeout(() => {
+        document.addEventListener('click', close);
+        document.addEventListener('keydown', close);
+    }, 0);
+}
+
+// -----------------------------------------------------------------------
+// Kategorien in Spalten ohne Lücken (nur neue Ansicht)
 // Jede Kategorie kommt – in gewohnter Reihenfolge – in die gerade kürzeste
 // Spalte. Die Kacheln bleiben direkte Kinder des Rasters in unveränderter
 // DOM-Reihenfolge (Drag & Drop, Tastatur, Alt+Pfeile); gesetzt wird nur ihre
-// Position über --m-col / --m-row (siehe layout-compact.css).
+// Position über --m-col / --m-row (siehe layout-neu.css).
 // -----------------------------------------------------------------------
 
-const MASONRY_MIN_COL = 400;   // Mindestbreite je Spalte in px
+const MASONRY_MIN_COL = 360;   // Mindestbreite je Spalte in px
 const MASONRY_GAP     = 14;    // Abstand zwischen Kacheln in px
 const MASONRY_UNIT    = 2;     // Zeilenraster in px (grid-auto-rows)
 
-let _masonryResize = null;
-let _masonryWidth  = 0;
+let _neuObserved  = false;
+let _masonryWidth = 0;
 
 function _masonryGrid() {
     return document.querySelector('#categoriesContainer > .bento-grid');
 }
 
-function layoutCompactGrid() {
+function layoutMasonryGrid() {
     const grid = _masonryGrid();
     if (!grid) return;
     const items = [...grid.children].filter(el => el.classList.contains('category'));
 
-    if (!isCompactLayout()) {
+    if (!isNeuLayout()) {
         grid.style.removeProperty('grid-template-columns');
         items.forEach(el => { el.style.removeProperty('--m-col'); el.style.removeProperty('--m-row'); });
         return;
@@ -226,16 +327,19 @@ function layoutCompactGrid() {
 }
 
 /**
- * Beobachter einrichten (einmalig): neues Raster nach renderCategories() sofort
- * verteilen; Höhen- oder Breitenänderungen (Beschreibungen, Fenster) neu verteilen.
+ * Beobachter einrichten (einmalig):
+ * - neues Raster nach renderCategories() sofort verteilen, Zähler auffrischen
+ * - Höhen- oder Breitenänderungen (Beschreibungen, Fenster) neu verteilen
+ * - neu gezeichnete Tab-Leiste → Zähler, neu gezeichnete Pins → „+N“
  */
-function _setupCompactGrid() {
+function _setupNeuObservers() {
     const container = document.getElementById('categoriesContainer');
-    if (!container || _masonryResize) return;
+    if (!container || _neuObserved) return;
+    _neuObserved = true;
 
     let pending = false;
     const heights = new WeakMap();
-    _masonryResize = new ResizeObserver(entries => {
+    const resize = new ResizeObserver(entries => {
         // Nur bei echter Änderung: Rasterbreite oder Kachelhöhe (Platzierung selbst ändert keine Größe)
         const grid = _masonryGrid();
         const changed = entries.some(e => {
@@ -245,34 +349,39 @@ function _setupCompactGrid() {
             heights.set(e.target, h);
             return before !== undefined && before !== h;
         });
-        if (!changed || pending || !isCompactLayout()) return;
+        if (!changed || pending || !isNeuLayout()) return;
         pending = true;
-        requestAnimationFrame(() => { pending = false; layoutCompactGrid(); });
+        requestAnimationFrame(() => { pending = false; layoutMasonryGrid(); });
     });
 
     const observeGrid = () => {
-        _masonryResize.disconnect();
+        resize.disconnect();
         const grid = _masonryGrid();
         if (!grid) return;
-        _masonryResize.observe(grid);
-        [...grid.children].forEach(el => _masonryResize.observe(el));
+        resize.observe(grid);
+        [...grid.children].forEach(el => resize.observe(el));
     };
 
     // renderCategories() baut das Raster neu → vor dem Zeichnen verteilen
-    new MutationObserver(() => { layoutCompactGrid(); observeGrid(); })
+    new MutationObserver(() => { layoutMasonryGrid(); observeGrid(); updateTabCounts(); })
         .observe(container, { childList: true });
     observeGrid();
-}
 
-/** Bei vielen Tabs den aktiven in den sichtbaren Teil der Leiste holen */
-function _scrollActiveTabIntoView() {
     const tabBar = document.getElementById('tabBar');
-    const active = tabBar && tabBar.querySelector('.tab-btn.active');
-    if (!active || tabBar.scrollWidth <= tabBar.clientWidth) return;
-    const a = active.getBoundingClientRect(), b = tabBar.getBoundingClientRect();
-    tabBar.scrollLeft += (a.left - b.left) - (b.width - a.width) / 2;
+    if (tabBar) new MutationObserver(() => { updateTabCounts(); _scrollActiveTabIntoView(); })
+        .observe(tabBar, { childList: true });
+
+    const pinnedBar = document.getElementById('pinnedBar');
+    if (pinnedBar) new MutationObserver(() => fitPinChips())
+        .observe(pinnedBar, { childList: true });
+
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => { fitPinChips(); _updateHeaderHeight(); }, 80);
+    });
 }
 
 // ========================================================================
-// ENDE LAYOUT.JS v3.9
+// ENDE LAYOUT.JS v3.10
 // ========================================================================

@@ -110,6 +110,10 @@
     font-family: inherit;
 }
 .tab-hidden-indicator:hover { border-color: rgba(64,224,208,0.4); color: rgba(64,224,208,0.8); }
+.tab-hidden-indicator { gap: 4px; }
+
+/* Beschriftung „Ausgeblendet“ / „Neuer Tab“ nur in der Seitenleiste der neuen Ansicht */
+.tab-side-label { display: none; }
 
 /* Popup für ausgeblendete Tabs */
 .hidden-tabs-popup {

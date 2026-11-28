@@ -1,5 +1,5 @@
 // ========================================================================
-// LINKSAMMLUNG - TABS.JS v3.9
+// LINKSAMMLUNG - TABS.JS v3.10
 // ========================================================================
 // Tab-System: Storage, Tab-UI, Switching, Favoriten-Tab
 // Abhängig von: config.js
@@ -194,7 +194,8 @@ function renderTabBar() {
         const hiddenBtn = document.createElement('button');
         hiddenBtn.className = 'tab-hidden-indicator';
         hiddenBtn.title = hiddenTabs.map(t => t.label).join(', ');
-        hiddenBtn.textContent = `👁️ ${hiddenTabs.length}`;
+        // Text „Ausgeblendet“ nur in der neuen Ansicht sichtbar (Seitenleiste)
+        hiddenBtn.innerHTML = `<span class="tab-btn-icon">👁️</span><span class="tab-side-label">Ausgeblendet</span><span class="tab-hidden-count">${hiddenTabs.length}</span>`;
         hiddenBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             _showHiddenTabsMenu(hiddenBtn, hiddenTabs);
@@ -205,7 +206,7 @@ function renderTabBar() {
     // + Neuen Tab hinzufügen
     const addBtn = document.createElement('button');
     addBtn.className = 'tab-add-btn';
-    addBtn.textContent = '+';
+    addBtn.innerHTML = '<span class="tab-add-plus">+</span><span class="tab-side-label">Neuer Tab</span>';
     addBtn.title = 'Neuen Tab hinzufügen';
     addBtn.addEventListener('click', openAddTabModal);
     tabBar.appendChild(addBtn);
