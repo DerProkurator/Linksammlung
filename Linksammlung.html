@@ -72,11 +72,11 @@
         <div class="drag-info">
             💡 Tipp:
             Kategorien und Links über ⋮⋮ verschieben (Tastatur: Alt+Pfeiltasten) • Kategorie-Titel zum Auf-/Zuklappen klicken und Rechtsklick (Tastatur: Kontextmenü-Taste / Shift+F10) für Bearbeitung.
-            <strong>Suche mit STRG+K durchsucht alle Tabs</strong> • <strong>⭐ für Favoriten</strong> • <strong>Tasten 1–9 wechseln den Tab, 0 = Favoriten</strong>
+            <strong>Suche mit STRG+K durchsucht alle Tabs</strong> • <strong>⭐ für Favoriten</strong> • <strong>Tasten 1–9 wechseln den Tab, 0 = Favoriten</strong> • <strong>? zeigt alle Tastenkürzel</strong>
         </div>
 
         <div class="copyright">
-            © 2026 DP (BS) - Link-Sammlung v3.10.2
+            © 2026 DP (BS) - Link-Sammlung v3.10.3
         </div>
     </div>
 
@@ -125,7 +125,8 @@
          ================================================ -->
     <div class="menu-submenu" id="menuSubmenu">
 
-        <div class="submenu-section">
+        <!-- In der neuen Ansicht ausgeblendet: dort übernimmt ＋ in der Kopfzeile -->
+        <div class="submenu-section" id="menuSectionAdd">
             <div class="submenu-section-title">📝 Hinzufügen</div>
             <div class="submenu-list">
                 <div class="submenu-item primary" onclick="openModal()">
@@ -201,8 +202,20 @@
         </div>
 
         <div class="submenu-section">
-            <div class="submenu-item danger" onclick="resetToDefault()">
-                <span>🔄</span> Auf Standard zurücksetzen
+            <div class="submenu-section-title">❓ Hilfe</div>
+            <div class="submenu-list">
+                <div class="submenu-item" onclick="closeMenu(); openShortcutHelp()">
+                    <span>⌨️</span> Tastenkürzel <kbd class="submenu-kbd">?</kbd>
+                </div>
+                <div class="submenu-item" onclick="closeMenu(); openUserGuide()">
+                    <span>📘</span> Nutzeranleitung
+                </div>
+            </div>
+        </div>
+
+        <div class="submenu-section">
+            <div class="submenu-item danger" onclick="resetToDefault()" title="Mit Rückfrage">
+                <span>🔄</span> Auf Standard zurücksetzen …
             </div>
         </div>
 
@@ -618,6 +631,7 @@
     <script src=".\JS\a11y.js"></script>
     <script src=".\JS\layout.js"></script>
     <script src=".\JS\search-inline.js"></script>
+    <script src=".\JS\shortcuts.js"></script>
 
     <!-- Initialisierung -->
     <script src=".\JS\script.js"></script>

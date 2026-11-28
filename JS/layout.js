@@ -3,14 +3,16 @@
 // ========================================================================
 // Ansicht „Klassisch“ / „Neu“ – umschaltbar im Menü (👁️ Ansicht),
 // gespeichert unter „linkLayoutMode“ (früher „compact“ = heute „neu“).
-// Neu: Kopfzeile (Titel, Suche, Knöpfe), darunter die angepinnten Links,
-// links eine Seitenleiste mit den Tabs, rechts die Kategorien in Spalten.
+// Neu: Kopfzeile (Titel, Suche, ＋ Hinzufügen, Beschreibungen, ⚙ Menü),
+// darunter die angepinnten Links, links eine Seitenleiste mit den Tabs,
+// rechts die Kategorien in Spalten, im Fuß Tastenkürzel und Anleitung.
 // Die vorhandenen Elemente werden nur umgehängt – beim Zurückschalten
 // wandern sie an ihren alten Platz.
 // Look der neuen Ansicht: „Ausgewogen“ oder „Ruhig“, gespeichert unter
 // „linkLookMode“ (nur in diesem Browser, nicht im Export).
 // Abhängig von: config.js (storageGet/storageSet, getTabConfigById),
-//               ui.js (closeMenu, showMessage)
+//               ui.js (closeMenu, showMessage), a11y.js (focusMenuIfKeyboard,
+//               restoreMenuFocus), shortcuts.js (openShortcutHelp, openUserGuide)
 // ========================================================================
 
 const LAYOUT_STORAGE_KEY = 'linkLayoutMode';
@@ -75,6 +77,7 @@ function applyLayoutMode(mode) {
     fitPinChips();
     _updateHeaderHeight();
     _updateLayoutMenuItem();
+    if (typeof updateMenuButtonVisibility === 'function') updateMenuButtonVisibility();
 }
 
 function _updateLayoutMenuItem() {
@@ -104,19 +107,74 @@ function _buildNeuParts() {
     const p = {
         hdr:     _div('neu-hdr', 'header'),
         actions: _div('neu-actions'),
+        addWrap: _div('neu-add-wrap'),
+        addBtn:  _div('neu-ibtn', 'button'),
+        addMenu: _div('menu-submenu neu-add-menu'),
         pins:    _div('neu-pins'),
         body:    _div('neu-body'),
         rail:    _div('neu-rail', 'nav'),
         main:    _div('neu-main', 'main'),
-        tips:    _div('neu-tips', 'details')
+        foot:    _div('neu-foot')
     };
     p.rail.setAttribute('aria-label', 'Tabs');
-    const summary = document.createElement('summary');
-    summary.textContent = '💡 Tipps & Tastenkürzel';
-    p.tips.appendChild(summary);
     p.body.append(p.rail, p.main);
+
+    // ＋ Hinzufügen: kleines Menü unter dem Knopf
+    p.addBtn.type = 'button';
+    p.addBtn.id = 'neuAddButton';
+    p.addBtn.textContent = '＋';
+    p.addBtn.title = 'Hinzufügen';
+    p.addBtn.setAttribute('aria-label', 'Hinzufügen');
+    p.addBtn.setAttribute('aria-haspopup', 'menu');
+    p.addBtn.setAttribute('aria-expanded', 'false');
+    p.addMenu.id = 'neuAddMenu';
+    p.addMenu.setAttribute('role', 'menu');
+    [['🔗', 'Link hinzufügen', () => openModal()],
+     ['📁', 'Kategorie erstellen', () => openCategoryModal()],
+     ['🗂️', 'Tab erstellen', () => openAddTabModal()]].forEach(([icon, label, action]) => {
+        const item = _div('submenu-item');
+        item.setAttribute('role', 'menuitem');
+        item.tabIndex = -1;
+        item.innerHTML = `<span>${icon}</span> ${label}`;
+        item.addEventListener('click', () => { closeAddMenu(); action(); });
+        p.addMenu.appendChild(item);
+    });
+    p.addBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        if (p.addMenu.classList.contains('active')) closeAddMenu(); else _openAddMenu();
+    });
+    p.addWrap.append(p.addBtn, p.addMenu);
+
+    // Fuß: Tastenkürzel und Anleitung statt Tipp-Box
+    p.foot.innerHTML = '<button type="button" data-help>⌨️ Tastenkürzel <kbd>?</kbd></button>'
+                     + '<button type="button" data-guide>📘 Nutzeranleitung</button>';
+    p.foot.querySelector('[data-help]').addEventListener('click', () => openShortcutHelp());
+    p.foot.querySelector('[data-guide]').addEventListener('click', () => openUserGuide());
     return p;
 }
+
+function _openAddMenu() {
+    if (!_neuParts) return;
+    closeMenu();
+    _neuParts.addMenu.classList.add('active');
+    _neuParts.addBtn.setAttribute('aria-expanded', 'true');
+    focusMenuIfKeyboard(_neuParts.addMenu);
+}
+
+function closeAddMenu() {
+    if (!_neuParts || !_neuParts.addMenu.classList.contains('active')) return;
+    _neuParts.addMenu.classList.remove('active');
+    _neuParts.addBtn.setAttribute('aria-expanded', 'false');
+    restoreMenuFocus();
+}
+
+// ＋-Menü schließt bei Klick daneben und mit Esc
+document.addEventListener('click', e => {
+    if (_neuParts && !_neuParts.addWrap.contains(e.target)) closeAddMenu();
+});
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeAddMenu();
+});
 
 function _mountNeuLayout() {
     if (_neuParts && _neuParts.hdr.isConnected) return;
@@ -130,8 +188,8 @@ function _mountNeuLayout() {
         topBar: get(':scope > .top-bar'),
         tabBar: document.getElementById('tabBar'),
         cats:   document.getElementById('categoriesContainer'),
-        tip:    get(':scope > .drag-info'),
-        copy:   get(':scope > .copyright')
+        copy:   get(':scope > .copyright'),
+        menu:   document.getElementById('mainMenuButton')     // „+“-Kugel → ⚙ in der Kopfzeile
     };
     if (!container || !el.tabBar || !el.cats || !el.topBar) return;
 
@@ -148,13 +206,21 @@ function _mountNeuLayout() {
     if (el.title)  p.hdr.appendChild(el.title);
     if (el.search) p.hdr.appendChild(el.search);
     p.hdr.appendChild(p.actions);
+    p.actions.appendChild(p.addWrap);
     if (el.desc)   p.actions.appendChild(el.desc);
+    if (el.menu) {
+        closeMenu();
+        el.menu.dataset.classicText = el.menu.textContent;
+        el.menu.textContent = '⚙';
+        el.menu.title = 'Menü';
+        p.actions.appendChild(el.menu);
+    }
 
     p.pins.appendChild(el.topBar);
     p.rail.appendChild(el.tabBar);
 
     p.main.appendChild(el.cats);
-    if (el.tip) { p.tips.appendChild(el.tip); p.main.appendChild(p.tips); }
+    p.main.appendChild(p.foot);
     if (el.copy) p.main.appendChild(el.copy);
 
     container.prepend(p.hdr, p.pins, p.body);
@@ -163,12 +229,18 @@ function _mountNeuLayout() {
 
 function _unmountNeuLayout() {
     if (typeof clearInlineSearch === 'function') clearInlineSearch(true);   // Treffer nur in der neuen Ansicht
+    closeAddMenu();
+    const menuBtn = document.getElementById('mainMenuButton');
+    if (menuBtn && menuBtn.dataset.classicText !== undefined) {
+        menuBtn.textContent = menuBtn.dataset.classicText;
+        menuBtn.removeAttribute('title');
+        delete menuBtn.dataset.classicText;
+    }
     _neuHome.forEach(({ el, marker }) => {
         if (marker.isConnected) marker.replaceWith(el);
     });
     _neuHome = [];
     if (_neuParts) {
-        _neuParts.tips.remove();
         [_neuParts.hdr, _neuParts.pins, _neuParts.body].forEach(n => n.remove());
     }
     _closePinMorePopup();

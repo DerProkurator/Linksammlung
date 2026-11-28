@@ -22,6 +22,7 @@ body.layout-neu .container {
     max-width: none;
     width: 100%;
     min-height: 100vh;
+    margin: 0;                    /* responsive.css rückt klassisch unter 768 px ein */
     padding: 0;
     background: transparent;
     backdrop-filter: none;
@@ -464,38 +465,183 @@ body.layout-neu .bento-grid > .category .category-header {
 }
 
 /* ----------------------------------------
-   Tipps (eingeklappt) und Fuß
+   Fuß: Tastenkürzel und Anleitung (statt Tipp-Box)
    ---------------------------------------- */
 
-.neu-tips {
-    margin-top: 24px;
-}
-
-.neu-tips > summary {
-    list-style: none;
-    cursor: pointer;
-    text-align: center;
-    color: rgba(224, 224, 224, 0.5);
-    font-size: 0.85em;
-    padding: 6px;
-    border-radius: 8px;
-}
-
-.neu-tips > summary::-webkit-details-marker {
+body.layout-neu .container > .drag-info {
     display: none;
 }
 
-.neu-tips > summary:hover,
-.neu-tips > summary:focus-visible {
-    color: rgba(224, 224, 224, 0.85);
+.neu-foot {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin-top: 24px;
 }
 
-.neu-tips[open] > summary {
-    margin-bottom: 8px;
+.neu-foot button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px;
+    background: none;
+    border: 0;
+    border-radius: 8px;
+    color: rgba(224, 224, 224, 0.5);
+    font: inherit;
+    font-size: 0.85em;
+    cursor: pointer;
+}
+
+.neu-foot button:hover,
+.neu-foot button:focus-visible {
+    color: rgba(224, 224, 224, 0.9);
+    background: rgba(64, 224, 208, 0.06);
+}
+
+.neu-foot kbd,
+.submenu-kbd {
+    font: 600 11px/1 ui-monospace, Consolas, monospace;
+    padding: 2px 6px;
+    border: 1px solid rgba(64, 224, 208, 0.25);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    color: #c8d0e0;
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.submenu-kbd {
+    margin-left: auto;
 }
 
 body.layout-neu .copyright {
     margin-top: 16px;
+}
+
+/* ----------------------------------------
+   Menüs in der Kopfzeile: ＋ Hinzufügen und ⚙ (die frühere „+“-Kugel)
+   ---------------------------------------- */
+
+.neu-ibtn,
+body.layout-neu #mainMenuButton {
+    position: static;
+    width: 40px;
+    height: 40px;
+    display: inline-grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid rgba(64, 224, 208, 0.22);
+    border-radius: 12px;
+    background: rgba(64, 224, 208, 0.05);
+    backdrop-filter: none;
+    box-shadow: none;
+    color: #40e0d0;
+    font-family: inherit;
+    font-size: 19px;
+    font-weight: 400;
+    line-height: 1;
+    cursor: pointer;
+    transform: none;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.neu-ibtn:hover,
+body.layout-neu #mainMenuButton:hover {
+    background: rgba(64, 224, 208, 0.12);
+    border-color: rgba(64, 224, 208, 0.5);
+    box-shadow: none;
+    transform: none;
+}
+
+.neu-ibtn[aria-expanded="true"],
+body.layout-neu #mainMenuButton.active {
+    background: rgba(64, 224, 208, 0.16);
+    border-color: rgba(64, 224, 208, 0.6);
+    transform: none;
+}
+
+.neu-add-wrap {
+    position: relative;
+}
+
+/* Beide Menüs klappen unter der Kopfzeile nach unten auf */
+.neu-add-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    bottom: auto;
+    width: 230px;
+    max-height: none;
+    z-index: 70;
+}
+
+body.layout-neu #menuSubmenu {
+    top: calc(var(--neu-hdr-h, 62px) + 6px);
+    bottom: auto;
+    right: var(--neu-pad);
+    width: 280px;
+    max-height: calc(100vh - var(--neu-hdr-h, 62px) - 24px);
+    z-index: 70;
+}
+
+.neu-add-menu.active,
+body.layout-neu #menuSubmenu.active {
+    animation: neuMenuDrop 0.18s ease-out;
+}
+
+@keyframes neuMenuDrop {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: none; }
+}
+
+/* „Hinzufügen“ steckt in der neuen Ansicht hinter ＋ */
+body.layout-neu #menuSectionAdd {
+    display: none;
+}
+
+/* Tastenkürzel-Hilfe (beide Ansichten, siehe shortcuts.js) */
+.shortcut-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.shortcut-table td {
+    padding: 5px 0;
+    color: rgba(224, 224, 224, 0.8);
+    vertical-align: top;
+}
+
+.shortcut-table .shortcut-keys {
+    white-space: nowrap;
+    padding-right: 18px;
+    color: rgba(224, 224, 224, 0.6);
+}
+
+.shortcut-group th {
+    padding: 14px 0 4px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: rgba(64, 224, 208, 0.75);
+}
+
+.shortcut-group:first-child th {
+    padding-top: 2px;
+}
+
+.shortcut-table kbd {
+    font: 600 11px/1 ui-monospace, Consolas, monospace;
+    padding: 2px 6px;
+    border: 1px solid rgba(64, 224, 208, 0.25);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    color: #e0e0e0;
+    background: rgba(255, 255, 255, 0.04);
 }
 
 /* ----------------------------------------
@@ -504,8 +650,7 @@ body.layout-neu .copyright {
    Eigene Klassen statt .category/.link-item: Ziehen & Co. greifen hier nicht.
    ---------------------------------------- */
 
-body.layout-neu.neu-searching #categoriesContainer,
-body.layout-neu.neu-searching .neu-tips {
+body.layout-neu.neu-searching #categoriesContainer {
     display: none;
 }
 
@@ -768,6 +913,20 @@ body.layout-neu.look-calm {
     background: transparent;
     border-color: rgba(148, 163, 184, 0.16);
     color: #a3acbf;
+}
+
+.look-calm .neu-ibtn,
+body.layout-neu.look-calm #mainMenuButton {
+    background: transparent;
+    border-color: rgba(148, 163, 184, 0.16);
+    color: #a3acbf;
+}
+
+.look-calm .neu-ibtn:hover,
+body.layout-neu.look-calm #mainMenuButton:hover {
+    background: rgba(148, 163, 184, 0.08);
+    border-color: rgba(148, 163, 184, 0.3);
+    color: #e7eaf1;
 }
 
 .look-calm .neu-actions .desc-toggle-btn.desc-visible {

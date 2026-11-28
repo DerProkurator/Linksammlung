@@ -126,9 +126,11 @@ function switchTab(tabId) {
  * Menü-Button im Favoriten-Tab ausblenden (kein Import/Export auf dynamischem Tab sinnvoll)
  */
 function updateMenuButtonVisibility() {
-    const btn = document.getElementById('mainMenuButton');
-    if (!btn) return;
-    btn.style.display = (activeTabId === 'favorites') ? 'none' : '';
+    // ＋ der neuen Ansicht (layout.js) ebenso: Hinzufügen braucht einen echten Tab
+    ['mainMenuButton', 'neuAddButton'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (btn) btn.style.display = (activeTabId === 'favorites') ? 'none' : '';
+    });
 }
 
 // -----------------------------------------------------------------------

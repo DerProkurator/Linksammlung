@@ -6,6 +6,7 @@ betrafen nur die Pflege des Repositorys, nicht die App.
 
 ## 3.10 — November 2026
 
+- 3.10.3 — Neue Ansicht: ＋ (Link, Kategorie, Tab) und ⚙ (Hauptmenü) oben in der Kopfzeile statt der runden Kugel unten rechts; unten Tastenkürzel und Nutzeranleitung statt Tipp-Box. In beiden Ansichten: Taste ? zeigt alle Tastenkürzel, das Menü hat einen Abschnitt Hilfe, „Auf Standard zurücksetzen …“ kündigt die Rückfrage an
 - 3.10.2 — Neue Ansicht: Suche direkt in der Seite statt im Suchfenster – Strg+K springt ins Suchfeld, Treffer ersetzen beim Tippen die Kategorien, oben „Beste Treffer“, darunter je Tab eine Karte; ↑/↓ wählen, ←/→ springen zur Nachbarkarte, Enter öffnet, Esc leert. Die klassische Ansicht behält das Suchfenster
 - 3.10.1 — Neue Ansicht: Links als ruhige Zeilen (Symbol, Titel, Beschreibung; bei breiten Kategorien mehrspaltig), Favoriten mit kleinem ★ statt goldenem Rahmen; neuer Menüeintrag 🎨 Look mit „Ausgewogen“ (Standard, Glas und Türkis wie gewohnt) und „Ruhig“ (flach und schlicht)
 - 3.10.0 — Die kompakte Ansicht wird zur neuen Ansicht (Menü → Ansicht → „Neue Ansicht (Seitenleiste)“): Kopfzeile mit Titel, Suche und Beschreibungen-Knopf; angepinnte Links in einer Zeile, der Rest hinter „+N“; Tabs als Seitenleiste mit Linkanzahl (unter ca. 1000 px als Leiste); Kategorien weiter lückenlos in Spalten. Wer die kompakte Ansicht eingestellt hatte, landet automatisch in der neuen
