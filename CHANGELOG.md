@@ -6,6 +6,7 @@ betrafen nur die Pflege des Repositorys, nicht die App.
 
 ## 3.10 — November 2026
 
+- 3.10.1 — Neue Ansicht: Links als ruhige Zeilen (Symbol, Titel, Beschreibung; bei breiten Kategorien mehrspaltig), Favoriten mit kleinem ★ statt goldenem Rahmen; neuer Menüeintrag 🎨 Look mit „Ausgewogen“ (Standard, Glas und Türkis wie gewohnt) und „Ruhig“ (flach und schlicht)
 - 3.10.0 — Die kompakte Ansicht wird zur neuen Ansicht (Menü → Ansicht → „Neue Ansicht (Seitenleiste)“): Kopfzeile mit Titel, Suche und Beschreibungen-Knopf; angepinnte Links in einer Zeile, der Rest hinter „+N“; Tabs als Seitenleiste mit Linkanzahl (unter ca. 1000 px als Leiste); Kategorien weiter lückenlos in Spalten. Wer die kompakte Ansicht eingestellt hatte, landet automatisch in der neuen
 
 ## 3.9 — November 2026

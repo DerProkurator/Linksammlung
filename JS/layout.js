@@ -7,11 +7,14 @@
 // links eine Seitenleiste mit den Tabs, rechts die Kategorien in Spalten.
 // Die vorhandenen Elemente werden nur umgehängt – beim Zurückschalten
 // wandern sie an ihren alten Platz.
+// Look der neuen Ansicht: „Ausgewogen“ oder „Ruhig“, gespeichert unter
+// „linkLookMode“ (nur in diesem Browser, nicht im Export).
 // Abhängig von: config.js (storageGet/storageSet, getTabConfigById),
-//               ui.js (closeMenu)
+//               ui.js (closeMenu, showMessage)
 // ========================================================================
 
 const LAYOUT_STORAGE_KEY = 'linkLayoutMode';
+const LOOK_STORAGE_KEY   = 'linkLookMode';     // 'balanced' (Standard) | 'calm' – nur neue Ansicht
 
 let _neuParts = null;   // { hdr, actions, pins, body, rail, main, tips } – einmal gebaut
 let _neuHome  = [];     // { el, marker } – alter Platz der umgehängten Elemente
@@ -20,8 +23,28 @@ let _neuHome  = [];     // { el, marker } – alter Platz der umgehängten Eleme
  * Gespeicherte Ansicht beim Start anwenden (Standard: klassisch)
  */
 function loadLayoutMode() {
+    applyLookMode(storageGet(LOOK_STORAGE_KEY) === 'calm' ? 'calm' : 'balanced');
     const stored = storageGet(LAYOUT_STORAGE_KEY);
     applyLayoutMode(stored === 'neu' || stored === 'compact' ? 'neu' : 'classic');
+}
+
+// -----------------------------------------------------------------------
+// Look der neuen Ansicht: „Ausgewogen“ (Glas, türkise Rahmen) oder „Ruhig“ (flach)
+// -----------------------------------------------------------------------
+
+function applyLookMode(look) {
+    document.body.classList.toggle('look-calm', look === 'calm');
+    const text = document.getElementById('lookToggleText');
+    if (text) text.textContent = look === 'calm' ? 'Look: Ausgewogen' : 'Look: Ruhig';
+}
+
+/** Menüeintrag: zum jeweils anderen Look wechseln */
+function toggleLookMode() {
+    const next = document.body.classList.contains('look-calm') ? 'balanced' : 'calm';
+    closeMenu();
+    if (!storageSet(LOOK_STORAGE_KEY, next)) return;
+    applyLookMode(next);
+    showMessage(next === 'calm' ? '🎨 Look „Ruhig“' : '🎨 Look „Ausgewogen“', 'success');
 }
 
 /**

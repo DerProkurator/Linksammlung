@@ -378,15 +378,89 @@ body.layout-neu .bento-grid > .category .link-grid {
     overflow: visible;
 }
 
-/* Lesbarkeit: Link-Schrift etwas größer, Beschreibung kontrastreicher */
-body.layout-neu .link-title {
-    font-size: 0.86em;
+/* ----------------------------------------
+   Karten und Links (beide Looks)
+   Die Link-Regeln stehen in :where(), damit sie schwach bleiben: Zustände
+   beim Ziehen (drag-over-*, dragging) aus drag-drop.css gewinnen weiterhin.
+   ---------------------------------------- */
+
+body.layout-neu .bento-grid > .category {
+    padding: 12px 12px 8px;
 }
 
-body.layout-neu .link-description {
-    font-size: 0.76em;
-    opacity: 0.9;
+body.layout-neu .bento-grid > .category .category-header {
+    margin-bottom: 6px;
+}
+
+/* Links einer Karte: eine Spalte, ab ca. 520 px Kartenbreite mehrere */
+:where(body.layout-neu .category) .link-grid {
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 2px 8px;
+    padding: 0 0 2px;
+}
+
+/* Link als ruhige Zeile: Symbol links über zwei Zeilen, daneben Titel und Beschreibung */
+:where(body.layout-neu .category) .link-item {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    column-gap: 10px;
+    align-items: center;
+    align-content: center;              /* höhere Nachbarn in der Zeile: Inhalt bleibt beisammen */
+    padding: 7px 26px 7px 8px;          /* rechts Platz für ⋮⋮ */
+    background: transparent;
+    border: 1px solid transparent;
+    box-shadow: none;
+}
+
+:where(body.layout-neu .category) .link-item::before {
+    display: none;                      /* kein Schimmer */
+}
+
+:where(body.layout-neu .category) .link-header {
+    display: contents;
+}
+
+:where(body.layout-neu .category) .link-icon {
+    grid-row: span 2;
+    font-size: 1.05em;
+    text-align: center;
+}
+
+:where(body.layout-neu.desc-tooltip .category) .link-icon {
+    grid-row: auto;                     /* ohne Beschreibung nur eine Zeile */
+}
+
+:where(body.layout-neu .category) .link-title {
+    font-size: 0.9em;
+}
+
+:where(body.layout-neu .category) .link-description {
+    margin: 1px 0 0;
+    font-size: 0.78em;
+    opacity: 1;
     color: #a9b2c6;
+}
+
+:where(body.layout-neu .category) .link-item:not([class*="drag-over"]):hover {
+    background: rgba(64, 224, 208, 0.06);
+    border-color: rgba(64, 224, 208, 0.22);
+    box-shadow: none;
+}
+
+/* Favorit: kleiner Stern statt goldenem Rahmen */
+:where(body.layout-neu .category) .link-item.favorite:not([class*="drag-over"]) {
+    border-color: transparent;
+    box-shadow: none;
+}
+
+:where(body.layout-neu .category) .link-item.favorite:not([class*="drag-over"]):hover {
+    border-color: rgba(255, 193, 7, 0.35);
+}
+
+:where(body.layout-neu .category) .link-item.favorite .link-title::after {
+    content: ' ★';
+    color: #f3c55a;
+    font-size: 0.75em;
 }
 
 /* ----------------------------------------
@@ -422,6 +496,167 @@ body.layout-neu .link-description {
 
 body.layout-neu .copyright {
     margin-top: 16px;
+}
+
+/* ========================================================================
+   LOOK „RUHIG“ (body.look-calm, Menü → Ansicht → 🎨)
+   Standard ist „Ausgewogen“: Glas, türkise Rahmen und Titel wie gewohnt.
+   „Ruhig“ ist flach und schlicht – Aufbau und Bedienung sind gleich.
+   ======================================================================== */
+
+body.layout-neu.look-calm {
+    background:
+        radial-gradient(1200px 500px at 15% -10%, rgba(64, 224, 208, 0.06), transparent 60%),
+        linear-gradient(180deg, #0e1325 0%, #0b0f1d 100%);
+    background-attachment: fixed;
+}
+
+.look-calm .neu-hdr {
+    background: rgba(11, 15, 29, 0.86);
+    backdrop-filter: blur(12px);
+    border-bottom-color: rgba(148, 163, 184, 0.13);
+    box-shadow: none;
+}
+
+.look-calm .neu-hdr > h1 {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+    color: #e7eaf1;
+    text-shadow: none;
+    font-weight: 650;
+}
+
+.look-calm .neu-hdr .search-input {
+    background: #141a2b;
+    border-color: rgba(148, 163, 184, 0.22);
+    backdrop-filter: none;
+}
+
+.look-calm .neu-hdr .search-input:focus {
+    border-color: rgba(64, 224, 208, 0.6);
+    box-shadow: 0 0 0 3px rgba(64, 224, 208, 0.11);
+    background: #141a2b;
+}
+
+.look-calm .neu-hdr .search-shortcut {
+    background: rgba(255, 255, 255, 0.03);
+    border-color: rgba(148, 163, 184, 0.22);
+    color: #a3acbf;
+}
+
+.look-calm .neu-hdr .search-scope-btn,
+.look-calm .neu-actions .desc-toggle-btn {
+    background: transparent;
+    border-color: rgba(148, 163, 184, 0.16);
+    color: #a3acbf;
+}
+
+.look-calm .neu-actions .desc-toggle-btn.desc-visible {
+    background: rgba(64, 224, 208, 0.11);
+    border-color: rgba(64, 224, 208, 0.35);
+    color: #8ff0e5;
+}
+
+.look-calm .neu-pins .pinned-chip {
+    background: #141a2b;
+    border-color: rgba(148, 163, 184, 0.13);
+    border-radius: 8px;
+    color: #e7eaf1;
+}
+
+.look-calm .neu-pins .pinned-chip:hover {
+    background: #1a2136;
+    border-color: rgba(64, 224, 208, 0.45);
+    box-shadow: none;
+    transform: none;
+}
+
+.look-calm .neu-rail .tab-btn,
+.look-calm .neu-rail .tab-hidden-indicator {
+    color: #a3acbf;
+}
+
+.look-calm .neu-rail .tab-btn:hover {
+    background: rgba(148, 163, 184, 0.08);
+    color: #e7eaf1;
+}
+
+.look-calm .neu-rail .tab-btn.active {
+    background: rgba(64, 224, 208, 0.11);
+    color: #e7eaf1;
+    box-shadow: inset 2px 0 0 #40e0d0;
+}
+
+.look-calm .neu-rail .tab-btn-favorites::after {
+    background: rgba(148, 163, 184, 0.13);
+}
+
+/* Karten flach, ohne Leuchtstrich und Trennlinie */
+body.layout-neu.look-calm .bento-grid > .category {
+    background: #141a2b;
+    border-color: rgba(148, 163, 184, 0.13);
+    border-radius: 12px;
+    backdrop-filter: none;
+}
+
+body.layout-neu.look-calm .bento-grid > .category::before {
+    display: none;
+}
+
+body.layout-neu.look-calm .bento-grid > .category:hover {
+    border-color: rgba(148, 163, 184, 0.22);
+    box-shadow: none;
+}
+
+body.layout-neu.look-calm .bento-grid > .category .category-header {
+    border-bottom: 0;
+    padding-bottom: 4px;
+}
+
+body.layout-neu.look-calm .bento-grid > .category .category-title {
+    color: #8ff0e5;
+    font-size: 0.86em;
+    letter-spacing: 0.015em;
+}
+
+body.layout-neu.look-calm .bento-grid > .category.collapsed {
+    background: transparent;
+}
+
+:where(body.layout-neu.look-calm .category) .link-title {
+    color: #e7eaf1;
+}
+
+:where(body.layout-neu.look-calm .category) .link-description {
+    color: #a3acbf;
+}
+
+:where(body.layout-neu.look-calm .category) .link-item:not([class*="drag-over"]):hover {
+    background: rgba(148, 163, 184, 0.08);
+    border-color: transparent;
+}
+
+:where(body.layout-neu.look-calm .category) .link-item.favorite:not([class*="drag-over"]):hover {
+    border-color: transparent;
+}
+
+.look-calm .fav-tab-section {
+    background: #141a2b;
+    border-color: rgba(148, 163, 184, 0.13);
+    backdrop-filter: none;
+}
+
+body.layout-neu.look-calm .copyright {
+    border-top-color: rgba(148, 163, 184, 0.1);
+}
+
+/* Menüeintrag für den Look nur in der neuen Ansicht */
+#lookToggleItem {
+    display: none;
+}
+
+body.layout-neu #lookToggleItem {
+    display: flex;
 }
 
 /* ----------------------------------------
