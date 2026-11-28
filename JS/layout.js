@@ -162,6 +162,7 @@ function _mountNeuLayout() {
 }
 
 function _unmountNeuLayout() {
+    if (typeof clearInlineSearch === 'function') clearInlineSearch(true);   // Treffer nur in der neuen Ansicht
     _neuHome.forEach(({ el, marker }) => {
         if (marker.isConnected) marker.replaceWith(el);
     });
@@ -321,10 +322,14 @@ function _masonryGrid() {
     return document.querySelector('#categoriesContainer > .bento-grid');
 }
 
-function layoutMasonryGrid() {
-    const grid = _masonryGrid();
+/**
+ * Kacheln eines Rasters verteilen – Standard: die Kategorien; die Suche in
+ * der Seite (search-inline.js) übergibt ihr Raster mit den Trefferkarten.
+ */
+function layoutMasonryGrid(grid) {
+    grid = grid || _masonryGrid();
     if (!grid) return;
-    const items = [...grid.children].filter(el => el.classList.contains('category'));
+    const items = [...grid.children].filter(el => el.classList.contains('category') || el.classList.contains('neu-hit-card'));
 
     if (!isNeuLayout()) {
         grid.style.removeProperty('grid-template-columns');
@@ -335,7 +340,7 @@ function layoutMasonryGrid() {
     const width = grid.clientWidth;
     const cols  = Math.max(1, Math.min(items.length || 1, Math.floor((width + MASONRY_GAP) / (MASONRY_MIN_COL + MASONRY_GAP))));
     grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
-    _masonryWidth = width;
+    if (grid === _masonryGrid()) _masonryWidth = width;
 
     const heights = items.map(el => el.getBoundingClientRect().height);   // einmal messen, dann setzen
     const colRows = new Array(cols).fill(0);
@@ -391,8 +396,12 @@ function _setupNeuObservers() {
     observeGrid();
 
     const tabBar = document.getElementById('tabBar');
-    if (tabBar) new MutationObserver(() => { updateTabCounts(); _scrollActiveTabIntoView(); })
-        .observe(tabBar, { childList: true });
+    // Tab-Wechsel (Tab-Leiste wird neu gebaut) beendet eine laufende Suche in der Seite
+    if (tabBar) new MutationObserver(() => {
+        updateTabCounts();
+        _scrollActiveTabIntoView();
+        if (typeof isInlineSearchActive === 'function' && isInlineSearchActive()) clearInlineSearch(true);
+    }).observe(tabBar, { childList: true });
 
     const pinnedBar = document.getElementById('pinnedBar');
     if (pinnedBar) new MutationObserver(() => fitPinChips())

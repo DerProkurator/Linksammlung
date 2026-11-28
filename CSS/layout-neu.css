@@ -498,6 +498,225 @@ body.layout-neu .copyright {
     margin-top: 16px;
 }
 
+/* ----------------------------------------
+   Suche in der Seite (search-inline.js)
+   Während gesucht wird (body.neu-searching), ersetzen die Treffer die Kategorien.
+   Eigene Klassen statt .category/.link-item: Ziehen & Co. greifen hier nicht.
+   ---------------------------------------- */
+
+body.layout-neu.neu-searching #categoriesContainer,
+body.layout-neu.neu-searching .neu-tips {
+    display: none;
+}
+
+.neu-search:empty {
+    display: none;
+}
+
+.neu-search-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 16px;
+    margin: 0 2px 12px;
+    color: #a9b2c6;
+    font-size: 13px;
+}
+
+.neu-search-head b {
+    color: #40e0d0;
+}
+
+.neu-search-head kbd {
+    font: 600 11px/1 ui-monospace, Consolas, monospace;
+    padding: 2px 5px;
+    margin-right: 2px;
+    border: 1px solid rgba(64, 224, 208, 0.25);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    color: #c8d0e0;
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.neu-best {
+    margin-bottom: 16px;
+}
+
+.neu-best-h {
+    margin: 0 4px 7px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: rgba(64, 224, 208, 0.8);
+}
+
+.neu-best-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 8px;
+}
+
+.neu-search-grid {
+    display: grid;
+    grid-auto-rows: 2px;              /* = MASONRY_UNIT in layout.js */
+    column-gap: 14px;
+    row-gap: 0;
+}
+
+.neu-search-grid > .neu-hit-card {
+    grid-column: var(--m-col, auto);
+    grid-row: var(--m-row, auto);
+    align-self: start;
+}
+
+.neu-hit-card {
+    position: relative;
+    padding: 10px 10px 8px;
+    background: rgba(20, 20, 38, 0.75);
+    border: 1px solid rgba(64, 224, 208, 0.18);
+    border-radius: 16px;
+}
+
+.neu-hit-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 16px;
+    right: 16px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(64, 224, 208, 0.28), transparent);
+    pointer-events: none;
+}
+
+.neu-hit-card-h {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 4px 9px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid rgba(64, 224, 208, 0.15);
+    color: #40e0d0;
+    font-size: 0.92em;
+    font-weight: 700;
+}
+
+.neu-hit-card-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.neu-hit-card-title em {
+    font-weight: 400;
+    opacity: 0.6;
+}
+
+.neu-hit-card-n {
+    font-size: 11px;
+    font-weight: 500;
+    color: rgba(224, 224, 224, 0.4);
+}
+
+.neu-hit-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 2px 8px;
+}
+
+.neu-hit {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    column-gap: 10px;
+    align-items: center;
+    align-content: center;
+    padding: 7px 8px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: #e0e0e0;
+    text-decoration: none;
+    scroll-margin: calc(var(--neu-hdr-h, 62px) + 16px) 0 24px;
+}
+
+.neu-hit:hover {
+    background: rgba(64, 224, 208, 0.06);
+    border-color: rgba(64, 224, 208, 0.22);
+}
+
+.neu-hit-icon {
+    grid-row: span 2;
+    font-size: 1.05em;
+    text-align: center;
+}
+
+.neu-hit-title {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    font-size: 0.86em;
+    font-weight: 600;
+}
+
+.neu-hit-title > span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.neu-hit-fav {
+    flex: none;
+    color: #f3c55a;
+    font-size: 0.8em;
+}
+
+.neu-hit-sub {
+    margin-top: 1px;
+    font-size: 0.74em;
+    color: #a9b2c6;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.neu-hit .highlight {
+    padding: 0 1px;
+    border-radius: 3px;
+    background: rgba(64, 224, 208, 0.22);
+    color: inherit;
+}
+
+.neu-best-item {
+    padding: 9px 10px;
+    background: rgba(30, 30, 52, 0.65);
+    border-color: rgba(64, 224, 208, 0.16);
+    border-radius: 10px;
+}
+
+/* Tastatur-Auswahl */
+.neu-hit.sel {
+    background: rgba(64, 224, 208, 0.12);
+    border-color: rgba(64, 224, 208, 0.8);
+    box-shadow: 0 0 0 1px rgba(64, 224, 208, 0.45);
+}
+
+.neu-hit.sel .neu-hit-title {
+    color: #fff;
+}
+
+.neu-search-empty {
+    padding: 60px 10px;
+    text-align: center;
+    color: #a9b2c6;
+}
+
+.neu-search-empty-icon {
+    font-size: 2rem;
+    margin-bottom: 8px;
+}
+
 /* ========================================================================
    LOOK „RUHIG“ (body.look-calm, Menü → Ansicht → 🎨)
    Standard ist „Ausgewogen“: Glas, türkise Rahmen und Titel wie gewohnt.
@@ -648,6 +867,60 @@ body.layout-neu.look-calm .bento-grid > .category.collapsed {
 
 body.layout-neu.look-calm .copyright {
     border-top-color: rgba(148, 163, 184, 0.1);
+}
+
+/* Suche in der Seite: flach wie die Karten */
+.look-calm .neu-search-head b {
+    color: #e7eaf1;
+}
+
+.look-calm .neu-search-head kbd {
+    border-color: rgba(148, 163, 184, 0.22);
+}
+
+.look-calm .neu-best-h {
+    color: #6f7890;
+}
+
+.look-calm .neu-hit-card {
+    background: #141a2b;
+    border-color: rgba(148, 163, 184, 0.13);
+    border-radius: 12px;
+}
+
+.look-calm .neu-hit-card::before {
+    display: none;
+}
+
+.look-calm .neu-hit-card-h {
+    border-bottom: 0;
+    padding-bottom: 4px;
+    color: #8ff0e5;
+    font-size: 0.86em;
+}
+
+.look-calm .neu-hit {
+    color: #e7eaf1;
+}
+
+.look-calm .neu-hit:hover {
+    background: rgba(148, 163, 184, 0.08);
+    border-color: transparent;
+}
+
+.look-calm .neu-hit-sub {
+    color: #a3acbf;
+}
+
+.look-calm .neu-best-item {
+    background: #141a2b;
+    border-color: rgba(148, 163, 184, 0.13);
+}
+
+.look-calm .neu-hit.sel {
+    background: rgba(64, 224, 208, 0.11);
+    border-color: rgba(64, 224, 208, 0.75);
+    box-shadow: none;
 }
 
 /* Menüeintrag für den Look nur in der neuen Ansicht */

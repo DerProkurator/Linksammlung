@@ -2,6 +2,8 @@
 // LINKSAMMLUNG - SEARCH.JS v3.10
 // ========================================================================
 // Such-System: STRG+K, globale Suche über alle Tabs, Tab-Badge
+// Klassisch: Such-Fenster. Neue Ansicht: Treffer in der Seite (search-inline.js),
+// beide nutzen collectSearchResults().
 // Abhängig von: config.js, tabs.js
 // ========================================================================
 
@@ -14,7 +16,7 @@ function initializeSearch() {
     const searchOverlay    = document.getElementById('searchOverlay');
 
     searchInput.addEventListener('input',   handleSearchInput);
-    searchInput.addEventListener('focus',   openSearchModal);
+    searchInput.addEventListener('focus',   () => { if (!_searchInPage()) openSearchModal(); });
     searchInput.addEventListener('keydown', handleSearchKeydown);
 
     searchModalInput.addEventListener('input',   handleModalSearchInput);
@@ -29,7 +31,8 @@ function initializeSearch() {
     document.addEventListener('keydown', function(e) {
         if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
             e.preventDefault();
-            openSearchModal();
+            if (_searchInPage()) focusInlineSearch();
+            else openSearchModal();
         }
         if (e.key === 'Escape' && isSearchOpen) {
             closeSearchModal();
@@ -38,9 +41,20 @@ function initializeSearch() {
 }
 
 /**
+ * Neue Ansicht: Treffer erscheinen in der Seite statt im Such-Fenster (search-inline.js)
+ */
+function _searchInPage() {
+    return typeof isNeuLayout === 'function' && isNeuLayout() && typeof runInlineSearch === 'function';
+}
+
+/**
  * Such-Input Handler (inline Suchleiste)
  */
 function handleSearchInput(e) {
+    if (_searchInPage()) {
+        runInlineSearch(e.target.value);
+        return;
+    }
     const query = e.target.value;
     if (query.trim()) {
         openSearchModal();
@@ -53,6 +67,10 @@ function handleSearchInput(e) {
  * Such-Keydown Handler
  */
 function handleSearchKeydown(e) {
+    if (_searchInPage()) {
+        handleInlineSearchKeydown(e);
+        return;
+    }
     if (e.key === 'Enter') {
         e.preventDefault();
         openSearchModal();
@@ -140,6 +158,24 @@ function performSearch(query) {
         return;
     }
 
+    searchResults = collectSearchResults(query);
+
+    // Bester Treffer ist vorausgewählt → Enter öffnet ihn ohne Pfeiltaste
+    selectedSearchIndex = searchResults.length ? 0 : -1;
+
+    renderSearchResults();
+}
+
+/**
+ * Treffer über alle Tabs (bzw. nur den aktiven, je nach Suchbereich) sammeln,
+ * nach Relevanz sortiert. Genutzt vom Such-Fenster und von der Suche in der
+ * Seite (search-inline.js). seq = Fundstelle in Tab-/Kategorie-Reihenfolge.
+ */
+function collectSearchResults(query) {
+    const q = query.toLowerCase();
+    const results = [];
+    let seq = 0;
+
     // Hilfsfunktion: einen Tab durchsuchen
     const searchInTab = (categories, order, tabInfo) => {
         order.forEach(categoryKey => {
@@ -147,12 +183,12 @@ function performSearch(query) {
             if (!category) return;
 
             category.links.forEach((link, linkIndex) => {
-                const titleMatch       = link.title.toLowerCase().includes(currentSearchQuery);
-                const descriptionMatch = (link.description || '').toLowerCase().includes(currentSearchQuery);
-                const urlMatch         = link.url.toLowerCase().includes(currentSearchQuery);
+                const titleMatch       = link.title.toLowerCase().includes(q);
+                const descriptionMatch = (link.description || '').toLowerCase().includes(q);
+                const urlMatch         = link.url.toLowerCase().includes(q);
 
                 if (titleMatch || descriptionMatch || urlMatch) {
-                    searchResults.push({
+                    results.push({
                         ...link,
                         categoryKey,
                         categoryTitle: category.title,
@@ -161,7 +197,9 @@ function performSearch(query) {
                         tabId:    tabInfo.id,
                         tabLabel: tabInfo.label,
                         tabIcon:  tabInfo.icon,
-                        relevanceScore: calculateRelevanceScore(link, currentSearchQuery)
+                        tabHidden: !!tabInfo.hidden,
+                        seq:      seq++,
+                        relevanceScore: calculateRelevanceScore(link, q)
                     });
                 }
             });
@@ -182,18 +220,15 @@ function performSearch(query) {
     });
 
     // Nach Relevanz sortieren, dann Tab-Reihenfolge
-    searchResults.sort((a, b) => {
+    results.sort((a, b) => {
         if (b.relevanceScore !== a.relevanceScore) return b.relevanceScore - a.relevanceScore;
         // Gleicher Score: aktiver Tab zuerst
         if (a.tabId === activeTabId && b.tabId !== activeTabId) return -1;
         if (b.tabId === activeTabId && a.tabId !== activeTabId) return 1;
-        return 0;
+        return a.seq - b.seq;
     });
 
-    // Bester Treffer ist vorausgewählt → Enter öffnet ihn ohne Pfeiltaste
-    selectedSearchIndex = searchResults.length ? 0 : -1;
-
-    renderSearchResults();
+    return results;
 }
 
 /**
@@ -239,6 +274,12 @@ function toggleSearchScope() {
     const next    = current === 'all' ? 'current' : 'all';
     storageSet('searchScope', next);
     _updateSearchScopeBtn();
+    if (_searchInPage()) {
+        const input = document.getElementById('searchInput');
+        if (input.value.trim()) runInlineSearch(input.value);
+        input.focus();
+        return;
+    }
     if (currentSearchQuery) performSearch(currentSearchQuery);
 }
 
