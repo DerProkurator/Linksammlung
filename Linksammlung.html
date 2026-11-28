@@ -76,7 +76,7 @@
         </div>
 
         <div class="copyright">
-            © 2026 DP (BS) - Link-Sammlung v3.10.3
+            © 2026 DP (BS) - Link-Sammlung v3.10.4
         </div>
     </div>
 
@@ -298,15 +298,15 @@
                 </div>
                 <div class="form-group">
                     <label>Titel</label>
-                    <input type="text" id="linkTitle" placeholder="Link-Titel" required>
+                    <input type="text" id="linkTitle" placeholder="Link-Titel" maxlength="500" required>
                 </div>
                 <div class="form-group">
                     <label>URL</label>
-                    <input type="url" id="linkUrl" placeholder="https://example.com" required>
+                    <input type="url" id="linkUrl" placeholder="https://example.com" maxlength="8192" required>
                 </div>
                 <div class="form-group">
                     <label>Beschreibung</label>
-                    <textarea id="linkDescription" placeholder="Kurze Beschreibung" rows="3"></textarea>
+                    <textarea id="linkDescription" placeholder="Kurze Beschreibung" rows="3" maxlength="5000"></textarea>
                 </div>
                 <div class="form-group">
                     <label>Icon (Emoji) <span style="color: rgba(224, 224, 224, 0.6); font-size: 0.9em;">(optional)</span></label>
@@ -348,7 +348,7 @@
             <form id="categoryForm">
                 <div class="form-group">
                     <label>Kategorie-Name</label>
-                    <input type="text" id="categoryTitle" placeholder="z.B. Entwicklung, Tools, etc." required>
+                    <input type="text" id="categoryTitle" placeholder="z.B. Entwicklung, Tools, etc." maxlength="500" required>
                 </div>
                 <div class="form-group">
                     <label>Icon (Emoji) <span style="color: rgba(224, 224, 224, 0.6); font-size: 0.9em;">(optional)</span></label>
@@ -395,7 +395,7 @@
             <div id="newCategoryFields" style="display: none;">
                 <div class="form-group">
                     <label>Neuer Kategorie-Name</label>
-                    <input type="text" id="newCategoryTitle" placeholder="z.B. Neue Kategorie">
+                    <input type="text" id="newCategoryTitle" placeholder="z.B. Neue Kategorie" maxlength="500">
                 </div>
                 <div class="form-group">
                     <label>Kategorie-Icon <span style="color: rgba(224, 224, 224, 0.6); font-size: 0.9em;">(optional)</span></label>
@@ -525,7 +525,7 @@
             </div>
             <div class="form-group" id="moveLinkNewCatGroup" style="display:none;">
                 <label>Name der neuen Kategorie</label>
-                <input type="text" class="form-input" id="moveLinkNewCatName" placeholder="Kategorie-Name">
+                <input type="text" class="form-input" id="moveLinkNewCatName" placeholder="Kategorie-Name" maxlength="500">
             </div>
             <div class="form-buttons">
                 <button type="button" class="btn btn-secondary" onclick="closeMoveLinkModal()">Abbrechen</button>

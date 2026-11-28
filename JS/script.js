@@ -82,6 +82,13 @@ function setupFormHandlers() {
             return;
         }
 
+        // Gleiche Regeln wie beim JSON-Import, sonst wäre das Backup nicht mehr einlesbar
+        const checked = normalizeCategory({ title, icon, links: [] }, '');
+        if (checked.error) {
+            alert('Kategorie kann nicht gespeichert werden:\n' + checked.error);
+            return;
+        }
+
         if (isCategoryEditMode && currentEditingCategory) {
             linkCategories[currentEditingCategory].title = title;
             linkCategories[currentEditingCategory].icon  = icon;

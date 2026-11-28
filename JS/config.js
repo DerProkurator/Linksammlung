@@ -619,6 +619,13 @@ function writeTabConfigs(entries, options = {}) {
     const ops = [];
     for (const [tabId, cfg] of entries) {
         if (typeof tabId !== 'string' || !tabId || tabId === 'favorites') continue;
+        const error = _tabSaveError(tabId, cfg);
+        if (error) {
+            // Wurde der aktive Tab schon am Laufzeitstand geändert, auf den gespeicherten zurücksetzen
+            if ([...entries].some(([id]) => id === activeTabId)) reloadActiveTabFromStorage();
+            _reportSaveRejected(error);
+            return false;
+        }
         ops.push({ key: 'linkConfig_' + tabId, value: _tabConfigJSON(cfg) });
     }
     (options.remove || []).forEach(tabId => ops.push({ key: 'linkConfig_' + tabId, value: null }));
@@ -650,6 +657,33 @@ function _activeTabChangedElsewhere() {
 
 function writeTabConfig(tabId, cfg) {
     return writeTabConfigs([[tabId, cfg]]);
+}
+
+/**
+ * Zielstand eines Tabs vor dem Speichern prüfen – mit denselben Regeln wie der
+ * JSON-Import (Anzahl Kategorien/Links, Längen, Aufbau). So bleibt jeder
+ * gespeicherte Stand als Backup wieder einlesbar, egal über welchen Weg er
+ * entstanden ist (Formulare, Einzelimporte, Verschieben, Zusammenführen).
+ * Ein schon vorher nicht einlesbarer Stand (ältere Version, Reparatur) sperrt
+ * das Speichern nicht und wird nicht gekürzt: abgelehnt wird nur, was eine
+ * Änderung neu kaputt machen würde.
+ * @returns {string|null} Fehlertext oder null
+ */
+function _tabSaveError(tabId, cfg) {
+    const res = normalizeConfig({ categories: cfg.categories, categoryOrder: cfg.categoryOrder });
+    if (res.ok) return null;
+    const before = getTabConfigById(tabId);
+    if (before && !normalizeConfig(before).ok) return null;
+    return res.error;
+}
+
+function _reportSaveRejected(error) {
+    showMessage({
+        title:   '⚠️ Änderung nicht gespeichert',
+        content: `${error}. Mit dieser Änderung ließe sich das Backup des Tabs nicht mehr einlesen ` +
+                 `(höchstens ${DATA_LIMITS.categories.toLocaleString('de-DE')} Kategorien und ` +
+                 `${DATA_LIMITS.linksTotal.toLocaleString('de-DE')} Links je Tab, Titel bis ${DATA_LIMITS.title} Zeichen).`
+    }, 'warning');
 }
 
 /**
@@ -873,6 +907,13 @@ function saveConfig(silent) {
 
     const key = 'linkConfig_' + activeTabId;
     if (_activeTabChangedElsewhere()) return false;
+
+    const error = _tabSaveError(activeTabId, { categories: linkCategories, categoryOrder });
+    if (error) {
+        reloadActiveTabFromStorage();      // Laufzeitstand zurück auf den gespeicherten
+        _reportSaveRejected(error);
+        return false;
+    }
 
     config = { categories: linkCategories, categoryOrder };
     const json = JSON.stringify(config);
