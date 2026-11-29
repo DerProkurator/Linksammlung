@@ -1091,6 +1091,12 @@ body.layout-neu #lookToggleItem {
     display: flex;
 }
 
+/* Meldungen unten rechts – oben rechts lägen sie über ＋ und ⚙ der Kopfzeile */
+body.layout-neu .status-message {
+    top: auto;
+    bottom: 20px;
+}
+
 /* ----------------------------------------
    Unter 1000 px: Tabs als Leiste über den Kacheln
    ---------------------------------------- */

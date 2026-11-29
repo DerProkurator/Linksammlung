@@ -120,6 +120,11 @@ class ExtendedWelcomeLoader {
             ? '<span>🌟</span> Mitgelieferte Links verwenden'
             : '<span>🔧</span> Mit Grundkonfiguration starten';
 
+        // Das Hauptmenü sitzt je nach Ansicht an einer anderen Stelle
+        const menuHint = document.body.classList.contains('layout-neu')
+            ? 'Menü über <strong>⚙</strong> oben rechts'
+            : 'Menü über <strong>＋</strong> unten rechts';
+
         const modalHTML = `
             <div class="modal" id="welcomeModal" style="display: block;">
                 <div class="modal-content" style="max-width: 480px;">
@@ -141,7 +146,7 @@ class ExtendedWelcomeLoader {
 
                     <p style="margin-top: 22px; color: rgba(220, 220, 220, 0.7); font-size: 12px; line-height: 1.6; text-align: center;">
                         Alles wird nur lokal in diesem Browser gespeichert.<br>
-                        Menü über <strong>＋</strong> unten rechts · Bearbeiten per Rechtsklick · Suche mit <strong>Strg+K</strong><br>
+                        ${menuHint} · Bearbeiten per Rechtsklick · Suche mit <strong>Strg+K</strong><br>
                         <a href="Nutzeranleitung.html" target="_blank" rel="noopener noreferrer" style="color: #40e0d0;">Nutzeranleitung öffnen</a>
                     </p>
                 </div>
