@@ -1,5 +1,5 @@
 // ========================================================================
-// LINKSAMMLUNG - A11Y.JS v3.10
+// LINKSAMMLUNG - A11Y.JS v4.0
 // ========================================================================
 // Tastaturbedienung und Dialog-Semantik – zentral für alle (auch dynamisch
 // erzeugten) Dialoge und Menüs:
@@ -243,5 +243,5 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // ========================================================================
-// ENDE A11Y.JS v3.10
+// ENDE A11Y.JS v4.0
 // ========================================================================

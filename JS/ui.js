@@ -1,5 +1,5 @@
 // ========================================================================
-// LINKSAMMLUNG - UI.JS v3.10
+// LINKSAMMLUNG - UI.JS v4.0
 // ========================================================================
 // Rendering, Modals, Status-Nachrichten, Menü, Kontext-Menüs
 // Abhängig von: config.js, drag-drop.js

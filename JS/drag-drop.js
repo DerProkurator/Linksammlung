@@ -1,5 +1,5 @@
 // ========================================================================
-// LINKSAMMLUNG - DRAG-DROP.JS v3.10
+// LINKSAMMLUNG - DRAG-DROP.JS v4.0
 // ========================================================================
 // Drag & Drop-System: Kategorien und Links verschieben
 // Abhängig von: config.js

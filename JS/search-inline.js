@@ -1,5 +1,5 @@
 // ========================================================================
-// LINKSAMMLUNG - SEARCH-INLINE.JS v3.10
+// LINKSAMMLUNG - SEARCH-INLINE.JS v4.0
 // ========================================================================
 // Suche direkt in der Seite (nur neue Ansicht): Während getippt wird,
 // ersetzen die Treffer die Kategorien – oben „Beste Treffer“, darunter je
@@ -235,5 +235,5 @@ window.addEventListener('resize', () => {
 });
 
 // ========================================================================
-// ENDE SEARCH-INLINE.JS v3.10
+// ENDE SEARCH-INLINE.JS v4.0
 // ========================================================================

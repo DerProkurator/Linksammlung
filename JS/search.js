@@ -1,5 +1,5 @@
 // ========================================================================
-// LINKSAMMLUNG - SEARCH.JS v3.10
+// LINKSAMMLUNG - SEARCH.JS v4.0
 // ========================================================================
 // Such-System: STRG+K, globale Suche über alle Tabs, Tab-Badge
 // Klassisch: Such-Fenster. Neue Ansicht: Treffer in der Seite (search-inline.js),

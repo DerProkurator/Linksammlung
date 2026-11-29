@@ -1,5 +1,5 @@
 // ========================================================================
-// LINKSAMMLUNG - LAYOUT.JS v3.10
+// LINKSAMMLUNG - LAYOUT.JS v4.0
 // ========================================================================
 // Ansicht „Klassisch“ / „Neu“ – umschaltbar im Menü (👁️ Ansicht),
 // gespeichert unter „linkLayoutMode“ (früher „compact“ = heute „neu“).
@@ -21,13 +21,36 @@ const LOOK_STORAGE_KEY   = 'linkLookMode';     // 'balanced' (Standard) | 'calm'
 let _neuParts = null;   // { hdr, actions, pins, body, rail, main, tips } – einmal gebaut
 let _neuHome  = [];     // { el, marker } – alter Platz der umgehängten Elemente
 
+// War die Sammlung schon vor diesem Start eingerichtet? Muss beim Laden des Skripts
+// feststehen – beim Erststart legt loadConfig() sofort Tabs an.
+const _hadSetupBeforeStart = (() => {
+    try {
+        if (localStorage.getItem('linkSetupDone') || localStorage.getItem('linkConfig')) return true;
+        for (let i = 0; i < localStorage.length; i++) {
+            if ((localStorage.key(i) || '').startsWith('linkConfig_')) return true;
+        }
+    } catch (e) { /* Speicher gesperrt: wie Neuinstallation behandeln */ }
+    return false;
+})();
+
 /**
- * Gespeicherte Ansicht beim Start anwenden (Standard: klassisch)
+ * Gespeicherte Ansicht beim Start anwenden (Standard seit 4.0: neue Ansicht)
  */
 function loadLayoutMode() {
     applyLookMode(storageGet(LOOK_STORAGE_KEY) === 'calm' ? 'calm' : 'balanced');
     const stored = storageGet(LAYOUT_STORAGE_KEY);
-    applyLayoutMode(stored === 'neu' || stored === 'compact' ? 'neu' : 'classic');
+    applyLayoutMode(stored === 'classic' ? 'classic' : 'neu');
+
+    // Noch nie gewählt: Standard festhalten; wer schon eingerichtet war, bekommt einmal einen Hinweis
+    if (stored === null) {
+        storageSet(LAYOUT_STORAGE_KEY, 'neu');
+        if (_hadSetupBeforeStart) {
+            setTimeout(() => showMessage({
+                title:   '🧭 Neue Ansicht',
+                content: 'Seit Version 4.0 ist die neue Ansicht Standard. Die klassische gibt es weiterhin unter ⚙ → Klassische Ansicht.'
+            }, 'info'), 800);
+        }
+    }
 }
 
 // -----------------------------------------------------------------------
@@ -487,5 +510,5 @@ function _setupNeuObservers() {
 }
 
 // ========================================================================
-// ENDE LAYOUT.JS v3.10
+// ENDE LAYOUT.JS v4.0
 // ========================================================================

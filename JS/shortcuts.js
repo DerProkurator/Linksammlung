@@ -1,5 +1,5 @@
 // ========================================================================
-// LINKSAMMLUNG - SHORTCUTS.JS v3.10
+// LINKSAMMLUNG - SHORTCUTS.JS v4.0
 // ========================================================================
 // Tastenkürzel-Hilfe: Taste ? oder Menü → Hilfe → Tastenkürzel.
 // Der Dialog wird bei jedem Öffnen neu gebaut und beim Schließen entfernt
@@ -86,5 +86,5 @@ document.addEventListener('keydown', e => {
 });
 
 // ========================================================================
-// ENDE SHORTCUTS.JS v3.10
+// ENDE SHORTCUTS.JS v4.0
 // ========================================================================

@@ -1,5 +1,5 @@
 // ========================================================================
-// LINKSAMMLUNG - SCRIPT.JS v3.10 (Initialisierung)
+// LINKSAMMLUNG - SCRIPT.JS v4.0 (Initialisierung)
 // ========================================================================
 // Nur noch: DOMContentLoaded, Form-Handler, globale Event-Listener
 //
@@ -297,5 +297,5 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 // ========================================================================
-// ENDE SCRIPT.JS v3.10
+// ENDE SCRIPT.JS v4.0
 // ========================================================================

@@ -1,6 +1,6 @@
 /**
  * ========================================================================
- * WELCOME LOADER - MIT CONFIG-PRIORITÄTEN (v3.10)
+ * WELCOME LOADER - MIT CONFIG-PRIORITÄTEN (v4.0)
  * ========================================================================
  *
  * Prioritätsreihenfolge beim Start:

@@ -1,5 +1,5 @@
 // ========================================================================
-// LINKSAMMLUNG - LINK-OVERVIEW.JS v3.10
+// LINKSAMMLUNG - LINK-OVERVIEW.JS v4.0
 // ========================================================================
 // Link-Übersicht: alle Links aller Tabs als sortierbare Tabelle
 // (alphabetisch, A–Z-Sprungleiste, Filter, Bearbeiten/Löschen,

@@ -10,9 +10,10 @@ Eine browser-basierte Link-Sammlung für schnellen Zugriff auf Websites, Tools u
 
 ## Features
 
+- Übersichtliche Ansicht: Kopfzeile mit Suche, Tabs als Seitenleiste, Kategorien lückenlos in Spalten; Look „Ausgewogen“ oder „Ruhig“ – die klassische Ansicht ist per Menü weiter verfügbar
 - Kategorien & Links frei anlegen, bearbeiten, per Drag & Drop sortieren
 - Favoriten-Sidebar und angepinnte Links (Schnellzugriffsleiste oben) für schnellen Zugriff
-- Volltextsuche über alle Links
+- Volltextsuche über alle Links direkt in der Seite (Strg+K), mit „Beste Treffer“ und Pfeiltasten-Auswahl
 - Link-Übersicht: alle Links aller Tabs als alphabetische Tabelle, mit Filter und Erkennung ähnlicher Links
 - Emoji-Picker für Icons (inkl. Länderflaggen)
 - Import/Export der Konfiguration als JSON (vollständige Config, einzelner Link oder einzelne Kategorie)

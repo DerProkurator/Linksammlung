@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Linksammlung v3.10 — Nutzeranleitung</title>
+    <title>Linksammlung v4.0 — Nutzeranleitung</title>
     <style>
         /* =============================================
            PRINT + SCREEN STYLES
@@ -233,7 +233,7 @@
             @page {
                 margin: 2cm 2.2cm 2.2cm 2.2cm;
                 @bottom-center {
-                    content: "Linksammlung v3.10 — Nutzeranleitung  |  Seite " counter(page);
+                    content: "Linksammlung v4.0 — Nutzeranleitung  |  Seite " counter(page);
                     font-size: 9pt;
                     color: #94a3b8;
                 }
@@ -269,7 +269,7 @@
     <div style="font-size: 48pt; margin-bottom: 12px;">🔗</div>
     <h1>Linksammlung</h1>
     <div class="subtitle">Deine persönliche Browser-Startseite für Links &amp; Lesezeichen</div>
-    <div class="version-badge">Version 3.10</div>
+    <div class="version-badge">Version 4.0</div>
     <div style="margin-top: 24px; font-size: 11pt; color: var(--muted);">
         Stand: Oktober 2026 &nbsp;·&nbsp; Nutzeranleitung
     </div>
@@ -387,7 +387,7 @@
 <section id="oberflaeche" class="page-break">
 <h2>3. Oberfläche im Überblick</h2>
 
-<p>Die Benutzeroberfläche besteht aus diesen Bereichen:</p>
+<p>Seit Version 4.0 startet die Linksammlung in der <strong>neuen Ansicht</strong>. Sie besteht aus diesen Bereichen:</p>
 
 <table>
     <tr>
@@ -396,52 +396,55 @@
         <th>Funktion</th>
     </tr>
     <tr>
-        <td>⭐ <strong>Favoriten-Button</strong></td>
-        <td>Oben links</td>
-        <td>Favoriten-Sidebar öffnen/schließen; die Zahl zeigt die Anzahl der Favoriten</td>
+        <td>🔍 <strong>Kopfzeile</strong></td>
+        <td>Oben, bleibt beim Scrollen stehen</td>
+        <td>„Meine Links“, Suchfeld (auch per <kbd>Strg</kbd>+<kbd>K</kbd>) mit dem 🌐-Schalter für den Suchbereich,
+            <strong>＋</strong> zum Hinzufügen, <strong>📝 Beschreibungen</strong> und <strong>⚙</strong> für das Hauptmenü</td>
     </tr>
     <tr>
         <td>📌 <strong>Pin-Leiste</strong></td>
-        <td>Oben, rechts neben dem ⭐-Button</td>
-        <td>Angepinnte Links aus allen Tabs (nur sichtbar, wenn etwas angepinnt ist)</td>
+        <td>Unter der Kopfzeile</td>
+        <td>Angepinnte Links aus allen Tabs in einer Zeile, der Rest hinter <strong>+N</strong> (nur sichtbar, wenn etwas angepinnt ist)</td>
     </tr>
     <tr>
-        <td>🔍 <strong>Suchleiste</strong></td>
-        <td>Unter der Überschrift</td>
-        <td>Links schnell finden — auch per <kbd>Strg</kbd>+<kbd>K</kbd>; daneben der 🌐-Schalter für den Suchbereich</td>
+        <td>📋 <strong>Seitenleiste</strong></td>
+        <td>Links</td>
+        <td><strong>⭐ Alle Favoriten</strong>, die Tabs mit ihrer Linkanzahl, ggf. 👁️ für ausgeblendete Tabs und <strong>+ Neuer Tab</strong>.
+            Unter etwa 1000 px Fensterbreite stehen die Tabs als Leiste über den Kategorien</td>
     </tr>
     <tr>
-        <td>📋 <strong>Tab-Leiste</strong></td>
-        <td>Unter der Suchleiste</td>
-        <td>Zwischen Themen-Tabs wechseln; am Ende ＋ für einen neuen Tab und ggf. 👁️ für ausgeblendete Tabs</td>
+        <td>🗂️ <strong>Kategorien</strong></td>
+        <td>Rechts daneben, in Spalten</td>
+        <td>Die Kategorien des aktiven Tabs, lückenlos in so vielen Spalten, wie die Breite hergibt</td>
     </tr>
     <tr>
-        <td>📝 <strong>Beschreibungen</strong></td>
-        <td>Unter der Tab-Leiste</td>
-        <td>Beschreibungen immer oder nur beim Darüberfahren anzeigen</td>
-    </tr>
-    <tr>
-        <td>➕ <strong>Menü-Button</strong></td>
-        <td>Unten rechts (fest)</td>
-        <td>Hauptmenü: Hinzufügen, Ansicht, Import/Export, Verwaltung, Hilfe</td>
+        <td>⌨️ <strong>Fußzeile</strong></td>
+        <td>Unter den Kategorien</td>
+        <td>Tastenkürzel (auch mit der Taste <kbd>?</kbd>) und diese Nutzeranleitung</td>
     </tr>
     <tr>
         <td>💬 <strong>Meldungen</strong></td>
-        <td>Oben rechts (wischen herein)</td>
+        <td>Unten rechts (wischen herein)</td>
         <td>Bestätigungen, Hinweise und Fehler; verschwinden von selbst — ein <strong>Klick schließt sie sofort</strong></td>
     </tr>
 </table>
 
 <h3>Haupt-Inhaltsbereich</h3>
-<p>Unterhalb der Tab-Leiste siehst du die <strong>Kategorien</strong> des aktiven Tabs.
-   Jede Kategorie hat einen Titel mit Emoji und enthält Link-Kacheln.
+<p>Rechts neben der Seitenleiste siehst du die <strong>Kategorien</strong> des aktiven Tabs.
+   Jede Kategorie hat einen Titel mit Emoji und enthält die Links als Zeilen.
    Kategorien lassen sich durch Klick auf den Titel auf- und zuklappen.</p>
 
-<h3>Der + / Menü-Button</h3>
-<p>Der runde <strong>+</strong>-Button unten rechts öffnet das Hauptmenü mit allen
-   Verwaltungsfunktionen. Klicke ihn erneut oder drücke <kbd>Esc</kbd>, um ihn zu schließen.
-   In der <a href="#ansicht">neuen Ansicht</a> sitzt das Hauptmenü als <strong>⚙</strong> oben rechts in der Kopfzeile,
-   Hinzufügen geht dort über <strong>＋</strong>.</p>
+<h3>＋ und ⚙ in der Kopfzeile</h3>
+<p><strong>＋</strong> legt einen Link, eine Kategorie oder einen Tab an. <strong>⚙</strong> öffnet das Hauptmenü
+   mit allen übrigen Funktionen: Ansicht, Import/Export, Verwaltung und Hilfe.
+   Klicke erneut oder drücke <kbd>Esc</kbd>, um ein Menü zu schließen.</p>
+
+<h3>Klassische Ansicht</h3>
+<p>Wer den früheren Aufbau bevorzugt, schaltet über <strong>⚙ → ↩️ Klassische Ansicht</strong> um (zurück über
+   <em>🧭 Neue Ansicht</em> im selben Menü). Dort steht die Suche unter der Überschrift, die Tabs als Leiste darunter,
+   die Favoriten öffnet der <strong>⭐-Button</strong> oben links als Seitenleiste, und das Hauptmenü samt Hinzufügen
+   steckt hinter dem runden <strong>+</strong>-Button unten rechts. Meldungen erscheinen dort oben rechts.
+   Wenn diese Anleitung vom <em>Hauptmenü</em> spricht, ist in der klassischen Ansicht dieser <strong>+</strong>-Button gemeint.</p>
 <p>Im Abschnitt <em>❓ Hilfe</em> des Menüs findest du die <strong>⌨️ Tastenkürzel</strong> (auch mit der Taste <kbd>?</kbd>)
    und diese <strong>📘 Nutzeranleitung</strong>.</p>
 </section>
@@ -473,8 +476,8 @@
 
 <h3>Neuen Link hinzufügen</h3>
 <ol class="steps">
-    <li>Klicke auf den <strong>+ Button</strong> unten rechts.</li>
-    <li>Wähle <strong>➕ Neuen Link hinzufügen</strong>.</li>
+    <li>Klicke oben in der Kopfzeile auf <strong>＋</strong> → <strong>🔗 Link hinzufügen</strong>
+        (klassische Ansicht: <strong>+</strong>-Button unten rechts → <strong>➕ Neuen Link hinzufügen</strong>).</li>
     <li>Fülle das Formular aus: Kategorie, Titel, URL (Pflichtfelder) sowie optional Beschreibung und Icon.</li>
     <li>Mit dem <strong>😊-Button</strong> neben dem Icon-Feld öffnest du einen Emoji-Picker
         (inkl. Kategorie <strong>🇩🇪 Länderflaggen</strong> — Suche z.&nbsp;B. nach „Japan“ oder „jp“).</li>
@@ -484,7 +487,7 @@
 
 <h3>Neue Kategorie erstellen</h3>
 <ol class="steps">
-    <li>Klicke auf den <strong>+ Button</strong> → <strong>📁 Neue Kategorie erstellen</strong>.</li>
+    <li>Klicke auf <strong>＋</strong> → <strong>📁 Kategorie erstellen</strong> (klassisch: <strong>+</strong>-Button → <strong>📁 Neue Kategorie erstellen</strong>).</li>
     <li>Gib einen Namen ein und wähle optional ein Emoji-Icon.</li>
     <li>Klicke <strong>Erstellen</strong>.</li>
 </ol>
@@ -738,15 +741,13 @@
 <h2>11. Ansichtsoptionen</h2>
 
 <h3>Klassische oder neue Ansicht</h3>
-<p>Über das Hauptmenü (<strong>+ Button</strong> → Abschnitt <em>Ansicht</em>) schaltest du zwischen zwei Ansichten um.
+<p>Über das Hauptmenü (<strong>⚙</strong> → Abschnitt <em>Ansicht</em>) schaltest du zwischen zwei Ansichten um.
    Die Wahl bleibt in diesem Browser gespeichert (nicht im Export); zurück geht es jederzeit über denselben Menüeintrag.</p>
 <ul>
-    <li><strong>Klassisch</strong> (Standard) — Titel „Meine Links“, darunter Suche und Tab-Leiste.</li>
-    <li><strong>🧭 Neue Ansicht (Seitenleiste)</strong> — die Seite nutzt die ganze Fensterbreite:
+    <li><strong>🧭 Neue Ansicht (Seitenleiste)</strong> (Standard seit 4.0) — die Seite nutzt die ganze Fensterbreite:
         <ul>
             <li><strong>Kopfzeile</strong> mit „Meine Links“, Suchfeld, <strong>＋</strong> (Link, Kategorie oder Tab hinzufügen),
-                <strong>📝 Beschreibungen</strong> und <strong>⚙</strong> – das Hauptmenü, das klassisch hinter der runden
-                <strong>+</strong>-Kugel unten rechts steckt (ohne „Hinzufügen“, das macht ＋). Die Kopfzeile bleibt beim Scrollen oben stehen.</li>
+                <strong>📝 Beschreibungen</strong> und <strong>⚙</strong> – das Hauptmenü (ohne „Hinzufügen“, das macht ＋). Die Kopfzeile bleibt beim Scrollen oben stehen.</li>
             <li><strong>Angepinnte Links</strong> darunter in einer Zeile. Was nicht hineinpasst, steckt hinter <strong>+N</strong> –
                 ein Klick zeigt die übrigen. Das ✕ zum Lösen eines Pins erscheint erst beim Darüberfahren.</li>
             <li><strong>Tabs als Seitenleiste</strong> links, mit der Zahl der Links je Tab: oben <strong>⭐ Alle Favoriten</strong>,
@@ -762,15 +763,20 @@
                 Aufbau und Bedienung sind in beiden gleich; die Wahl bleibt in diesem Browser gespeichert.</li>
         </ul>
     </li>
+    <li><strong>↩️ Klassische Ansicht</strong> — der Aufbau bis Version 3: Titel „Meine Links“, darunter Suche und Tab-Leiste,
+        Links als Kacheln, Favoriten-Seitenleiste über den ⭐-Button oben links und das Hauptmenü hinter dem runden
+        <strong>+</strong>-Button unten rechts.</li>
 </ul>
+<p>Wer die Ansicht noch nie umgestellt hatte, landet mit Version 4.0 automatisch in der neuen Ansicht und bekommt
+   beim ersten Start einmal einen Hinweis, wo die klassische zu finden ist. Wer schon einmal gewählt hat, behält seine Wahl.</p>
 
 <h3>Beschreibungen-Toggle</h3>
-<p>Unterhalb der Tab-Leiste (in der neuen Ansicht oben rechts in der Kopfzeile) gibt es einen Button <strong>📝 Beschreibungen</strong>. Damit schaltest du um, ob Beschreibungen
+<p>In der Kopfzeile (klassisch: unterhalb der Tab-Leiste) gibt es einen Button <strong>📝 Beschreibungen</strong>. Damit schaltest du um, ob Beschreibungen
    der Links dauerhaft sichtbar sind oder nur beim Darüberfahren (Hover)
    erscheinen.</p>
 
 <h3>Alle Kategorien auf-/zuklappen</h3>
-<p>Über das Hauptmenü (<strong>+ Button</strong> → Abschnitt <em>Ansicht</em>) kannst du:</p>
+<p>Über das Hauptmenü (<strong>⚙</strong> → Abschnitt <em>Ansicht</em>) kannst du:</p>
 <ul>
     <li><strong>📖 Alle Kategorien aufklappen</strong> — zeigt alle Links in allen Kategorien.</li>
     <li><strong>📋 Alle Kategorien zuklappen</strong> — versteckt alle Links, nur Titel sind sichtbar.</li>
@@ -785,7 +791,7 @@
 <section id="import-export" class="page-break">
 <h2>12. Import &amp; Export (Backup)</h2>
 
-<p>Das Menü (<strong>+ Button</strong>) bietet verschiedene Import- und Export-Optionen.</p>
+<p>Das Hauptmenü (<strong>⚙</strong>) bietet verschiedene Import- und Export-Optionen.</p>
 
 <div class="warning">
     <strong>⚠️ Wichtig: Alle Import/Export-Funktionen beziehen sich immer nur auf den aktuell geöffneten Tab.</strong>
@@ -924,7 +930,7 @@
         Wechsle zum Tab, den du sichern möchtest (oder exportiere alle auf einmal).
     </li>
     <li>
-        Öffne das Hauptmenü (+ Button) → Abschnitt <em>Exportieren</em>.<br>
+        Öffne das Hauptmenü (⚙) → Abschnitt <em>Exportieren</em>.<br>
         <strong>Option A — nur der aktive Tab:</strong> Klicke auf
         <em>💫 Default-Config (Tab)</em>. Es erscheint eine Vorschau mit Statistiken,
         dann → <em>Default-Config exportieren</em>.<br>
@@ -1028,7 +1034,7 @@
     <li>Rechtsklick auf einen Link oder Kategorie-Titel für alle Bearbeitungsoptionen.</li>
     <li>Rechtsklick auf einen Tab für Umbenennen, Ausblenden oder Zusammenführen.</li>
     <li>Die Zahl am ⭐-Button zeigt sofort, wie viele Favoriten du hast.</li>
-    <li>Meldungen oben rechts stören? Einfach <strong>draufklicken</strong> — sie verschwinden sofort.</li>
+    <li>Eine Meldung stört? Einfach <strong>draufklicken</strong> — sie verschwinden sofort.</li>
     <li>Häufig genutzte Links mit <em>📌 Anpinnen</em> in die Pin-Leiste legen — dann sind sie aus jedem Tab mit einem Klick erreichbar.</li>
     <li>Kategorien lassen sich durch Klick auf den Titel auf- und zuklappen — praktisch bei vielen Links.</li>
     <li>Link vergessen? <em>Menü → 📋 Alle Links (Übersicht)</em> listet alles alphabetisch über alle Tabs hinweg.</li>
@@ -1049,7 +1055,7 @@
      FOOTER
      ============================================= -->
 <div class="footer">
-    Linksammlung v3.10 &nbsp;·&nbsp; Nutzeranleitung &nbsp;·&nbsp; November 2026
+    Linksammlung v4.0 &nbsp;·&nbsp; Nutzeranleitung &nbsp;·&nbsp; November 2026
 </div>
 
 </body>
