@@ -2,6 +2,8 @@
 
 Eine browser-basierte Link-Sammlung für schnellen Zugriff auf Websites, Tools und Dokumentation. Läuft vollständig client-seitig als einzelne HTML-Seite — kein Backend, kein Build-System, kein Package-Manager.
 
+https://github.com/user-attachments/assets/bbd850dc-1191-4080-8046-6952d356d99a
+
 ## Nutzung
 
 1. Repository klonen oder herunterladen
