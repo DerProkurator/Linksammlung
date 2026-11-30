@@ -6,6 +6,7 @@ betrafen nur die Pflege des Repositorys, nicht die App.
 
 ## 4.0 — November 2026
 
+- 4.0.1 — Den gerade offenen Tab in einen anderen zusammenführen funktioniert wieder (vorher erschien fälschlich „in einem anderen Fenster geändert“); wird ein Zusammenführen abgelehnt, zeigt und exportiert der Tab wieder seine eigenen Links (Ergebnis eines Security-Audits)
 - 4.0.0 — Die neue Ansicht (Kopfzeile, Tabs als Seitenleiste, Suche in der Seite) ist jetzt Standard. Wer die Ansicht nie umgestellt hatte, startet automatisch in ihr und bekommt einmal einen Hinweis; die klassische Ansicht bleibt unter ⚙ → Klassische Ansicht erreichbar, eine schon getroffene Wahl bleibt erhalten. Nutzeranleitung beschreibt die neue Ansicht als Standard
 
 ## 3.10 — November 2026

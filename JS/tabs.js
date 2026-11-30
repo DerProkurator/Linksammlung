@@ -430,6 +430,7 @@ function confirmMergeTab() {
 
     const sourceCfg = getTabConfigById(sourceTabId);
     const targetCfg = getTabConfigById(targetTabId);
+    const targetRaw = storageGet('linkConfig_' + targetTabId);   // Vergleichsstand, falls das Ziel aktiv wird
 
     if (!sourceCfg || !targetCfg) {
         showMessage('Fehler beim Laden der Tab-Konfigurationen', 'error');
@@ -461,11 +462,20 @@ function confirmMergeTab() {
     const previousTabs   = tabsList;
     const previousActive = activeTabId;
     tabsList = tabsList.filter(t => t.id !== sourceTabId);
-    if (activeTabId === sourceTabId) activeTabId = targetTabId;
+    if (activeTabId === sourceTabId) {
+        // Das Ziel wird aktiv – also auch dessen eben gelesener Stand als Vergleich für die
+        // Prüfung „in einem anderen Fenster geändert“, nicht der Stand der Quelle
+        activeTabId      = targetTabId;
+        _activeStoredRaw = targetRaw;
+    }
 
     if (!writeTabConfigs([[targetTabId, targetCfg]], { remove: [sourceTabId], tabs: true })) {
+        // Nichts gespeichert: Tab-Liste, aktiver Tab, Arbeitsdaten, Vergleichsstand und Ansicht
+        // gemeinsam zurück – sonst zeigt (und exportiert) Tab A die Daten von Tab B
         tabsList    = previousTabs;
         activeTabId = previousActive;
+        renderTabBar();
+        reloadActiveTabFromStorage();
         return;
     }
 
